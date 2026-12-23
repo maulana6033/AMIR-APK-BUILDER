@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06130f"><title>AMIR APK BUILDER</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="#"><span class="gem">◆</span> AMIR <b>APK BUILDER</b></a><span class="public">PUBLIC BUILDER</span></header>
+<main>
+<section class="hero">
+  <div class="eyebrow">ANDROID APP CREATION STUDIO</div>
+  <h1>Website kamu,<br><em>jadi aplikasi Android.</em></h1>
+  <p>Buat APK dari alamat website atau file HTML/ZIP. Atur nama aplikasi, ikon, dan tampilan sebelum build.</p>
+  <div class="pills"><span>URL → APK</span><span>HTML / ZIP → APK</span><span>Custom Icon</span></div>
+</section>
+<section class="panel">
+  <div class="section-head"><div><small>LANGKAH 01</small><h2>Sumber website</h2></div><span class="step">01 / 03</span></div>
+  <div class="tabs"><button class="tab active" data-tab="url">Alamat URL</button><button class="tab" data-tab="zip">File HTML / ZIP</button></div>
+  <div id="urlPane" class="pane">
+    <label for="websiteUrl">Alamat website (HTTPS)</label>
+    <input id="websiteUrl" type="url" placeholder="https://contoh.com" autocomplete="url">
+    <p class="hint">Pastikan website dapat dibuka secara publik dan mengizinkan tampilan dalam WebView.</p>
+  </div>
+  <div id="zipPane" class="pane hidden">
+    <label class="drop" for="siteZip"><span class="upload">＋</span><b>Pilih file ZIP website</b><span>Berisi index.html dan aset website · Maksimal 15 MB</span><input id="siteZip" type="file" accept=".zip,application/zip"></label>
+    <p class="hint" id="fileName">Belum ada file dipilih.</p>
+  </div>
+</section>
+<section class="panel">
+  <div class="section-head"><div><small>LANGKAH 02</small><h2>Identitas aplikasi</h2></div><span class="step">02 / 03</span></div>
+  <div class="grid">
+    <div><label for="appName">Nama aplikasi</label><input id="appName" maxlength="28" value="Aplikasi Saya" placeholder="Nama aplikasi"></div>
+    <div><label for="packageName">Package name</label><input id="packageName" value="com.amir.builder.app" placeholder="com.contoh.aplikasi"><p class="hint">Gunakan huruf kecil, angka, dan titik.</p></div>
+  </div>
+  <label>Ikon aplikasi</label>
+  <div class="icon-row"><div class="icon-preview" id="iconPreview">◆</div><div class="icon-actions"><label class="file-button" for="appIcon">Pilih ikon PNG/JPG</label><input class="visually-hidden" id="appIcon" type="file" accept="image/png,image/jpeg"><p class="hint">Disarankan gambar persegi 512 × 512 px.</p></div></div>
+  <div class="grid">
+    <div><label for="accent">Warna aksen</label><input id="accent" type="color" value="#18d58b"></div>
+    <div><label for="splashText">Teks layar pembuka</label><input id="splashText" maxlength="40" value="Selamat Datang"></div>
+  </div>
+</section>
+<section class="panel">
+  <div class="section-head"><div><small>LANGKAH 03</small><h2>Build aplikasi</h2></div><span class="step">03 / 03</span></div>
+  <label class="check"><input type="checkbox" id="terms"> <span>Saya memiliki hak untuk mengemas website/file ini dan tidak menggunakannya untuk penipuan atau aktivitas berbahaya.</span></label>
+  <button id="buildBtn" class="primary">✦ &nbsp; MULAI BUILD APK</button>
+  <div id="status" class="status" aria-live="polite">Siap membuat aplikasi Android.</div>
+  <div id="result" class="result hidden"></div>
+</section>
+<footer>AMIR APK BUILDER <span>•</span> Emerald Edition <p>Gunakan hanya website dan file yang kamu miliki atau berhak gunakan.</p></footer>
+</main>
+<script src="app.js"></script>
+</body></html>
