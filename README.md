@@ -1,43 +1,31 @@
 # AMIR APK BUILDER
 
-Public starter project for building Android WebView APKs from a URL or an HTML/ZIP website.
+Pembuat APK Android berbasis WebView dari website HTTPS.
 
-## Architecture
-- `site/`: public frontend.
-- `worker/`: Cloudflare Worker API (GitHub Actions dispatch + R2 job storage).
-- `android/`: Android WebView wrapper.
-- `.github/workflows/build-apk.yml`: Android build workflow.
+## Struktur
+- site/: antarmuka builder.
+- worker/: Cloudflare Worker API.
+- android/: aplikasi Android WebView.
+- .github/workflows/build-apk.yml: workflow build otomatis.
 
-## Important
-This is a starter implementation. It is not ready for public production until you:
-1. Create a GitHub repository and add this project.
-2. Create a Cloudflare Worker and an R2 bucket.
-3. Configure Worker secrets and bindings described below.
-4. Set `API_BASE` in `site/app.js` to your deployed Worker URL.
-5. Enable GitHub Actions.
+## Arsitektur tanpa R2
+- Form mengirim URL website dan identitas aplikasi ke Cloudflare Worker.
+- Worker memicu GitHub Actions.
+- GitHub Actions membangun APK dan menerbitkannya sebagai aset GitHub Release.
+- Worker membaca status workflow; unduhan APK berasal dari GitHub Releases.
+- Tidak menggunakan R2, KV, database, atau layanan penyimpanan tambahan.
 
-Never put GitHub tokens or Worker secrets in frontend files.
+## Pengaturan Cloudflare Worker
+Deploy worker/src/index.js dengan worker/wrangler.toml.
+Tambahkan Worker secret:
+- GITHUB_TOKEN: fine-grained PAT untuk repo ini dengan izin Actions: Read and write.
 
-## Cloudflare Worker setup
-Create an R2 bucket named `amir-apk-builds`. Configure:
-- R2 binding: `BUILDS` -> bucket `amir-apk-builds`
-- Vars: `GITHUB_OWNER`, `GITHUB_REPO`, `GITHUB_WORKFLOW` (`build-apk.yml`)
-- Secrets: `GITHUB_TOKEN` (fine-grained token with Actions: write + Contents: read)
-- Secret: `BUILDER_SHARED_SECRET` (long random secret shared with GitHub Actions)
+Variabel repo dan workflow sudah tersedia di wrangler.toml.
+Jangan pernah menaruh token di frontend atau file repository.
 
-Deploy `worker/src/index.js` using Wrangler. Example `worker/wrangler.toml` is included.
-
-## GitHub repository secrets
-- `BUILDER_API`: deployed Worker base URL, e.g. `https://your-worker.your-subdomain.workers.dev`
-- `BUILDER_SHARED_SECRET`: same value as Worker secret
-
-## Frontend
-Deploy the contents of `site/` using GitHub Pages or Cloudflare Pages.
-Update `API_BASE` in `site/app.js`.
-
-## Build behavior
-- URL jobs: wraps the supplied HTTPS URL in a WebView.
-- ZIP jobs: ZIP is uploaded to Worker/R2; workflow downloads it, extracts it into Android assets/site, then builds.
-- APK is uploaded back to R2 and can be downloaded using the returned job link.
-- Only HTTPS URLs are accepted. ZIP uploads are limited by Worker code to 15 MB.
-- The generated app requests no dangerous Android permissions by default. Uploaded HTML/JS is user-provided content; only build files you own or trust.
+## Catatan
+- Pembuatan saat ini menggunakan URL HTTPS publik; mode ZIP dan unggah ikon khusus tidak disertakan karena memerlukan penyimpanan file.
+- URL sumber harus dapat diakses oleh runner GitHub Actions.
+- Setiap APK hasil build disimpan sebagai GitHub Release dengan tag unik apk-<job-id>.
+- Build dari push biasa tersedia sebagai Actions artifact selama 7 hari.
+- GitHub Actions dan GitHub Releases tetap tunduk pada batas penggunaan dan kebijakan GitHub; penyimpanan tidak tanpa batas.
