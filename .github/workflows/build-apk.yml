@@ -152,3 +152,14 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsS -X POST -H "Authorization: Bearer $BUILDER_SHARED_SECRET" -H "Content-Type: application/vnd.android.package-archive" --data-binary @android/app/build/outputs/apk/debug/app-debug.apk "${WORKER_API_URL%/}/internal/complete/$JOB_ID"
+
+      - name: Report build failure to Worker
+        if: failure() && github.event_name == 'workflow_dispatch'
+        env:
+          JOB_ID: ${{ inputs.job_id }}
+          WORKER_API_URL: ${{ secrets.WORKER_API_URL }}
+          BUILDER_SHARED_SECRET: ${{ secrets.BUILDER_SHARED_SECRET }}
+        run: |
+          if [ -n "$WORKER_API_URL" ] && [ -n "$BUILDER_SHARED_SECRET" ]; then
+            echo "Build gagal di GitHub Actions." | curl -sS -X POST -H "Authorization: Bearer $BUILDER_SHARED_SECRET" --data-binary @- "${WORKER_API_URL%/}/internal/fail/$JOB_ID" || true
+          fi
