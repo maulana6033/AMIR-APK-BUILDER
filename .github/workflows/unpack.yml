@@ -15,14 +15,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract project ZIP
+      - name: Check ZIP
         run: |
-          mkdir -p /tmp/amir-unpack
+          test -f AMIR-APK-BUILDER.zip
 
-          unzip -q AMIR-APK-BUILDER.zip \
-            -d /tmp/amir-unpack
+      - name: Extract project
+        run: |
+          mkdir -p /tmp/amir-extract
+          unzip -q AMIR-APK-BUILDER.zip -d /tmp/amir-extract
 
-          cp -a /tmp/amir-unpack/AMIR-APK-BUILDER/. .
+          if [ -d /tmp/amir-extract/AMIR-APK-BUILDER ]; then
+            cp -a /tmp/amir-extract/AMIR-APK-BUILDER/. .
+          else
+            cp -a /tmp/amir-extract/. .
+          fi
 
           rm -f AMIR-APK-BUILDER.zip
 
@@ -32,7 +38,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add -A
-
-          git commit -m "Extract AMIR APK BUILDER project" || true
-
+          git commit -m "Extract AMIR APK BUILDER project"
           git push
