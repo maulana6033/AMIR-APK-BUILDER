@@ -2,6 +2,7 @@ name = "amir-apk-builder-api"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 
-[[r2_buckets]]
-binding = "BUILDS"
-bucket_name = "amir-apk-builds"
+[vars]
+GITHUB_OWNER = "maulana6033"
+GITHUB_REPO = "AMIR-APK-BUILDER"
+GITHUB_WORKFLOW = "build-apk.yml"
