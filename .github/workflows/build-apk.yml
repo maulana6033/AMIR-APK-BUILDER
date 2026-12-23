@@ -1,5 +1,5 @@
 name: Build AMIR APK
-run-name: AMIR APK BUILD \${{ inputs.job_id || github.run_id }}
+run-name: AMIR APK BUILD ${{ inputs.job_id || github.run_id }}
 
 on:
   workflow_dispatch:
@@ -40,16 +40,16 @@ jobs:
       - name: Prepare website and app identity
         if: github.event_name == 'workflow_dispatch'
         env:
-          APP_NAME: \${{ inputs.app_name }}
-          PACKAGE_NAME: \${{ inputs.package_name }}
-          SOURCE_URL: \${{ inputs.url }}
+          APP_NAME: ${{ inputs.app_name }}
+          PACKAGE_NAME: ${{ inputs.package_name }}
+          SOURCE_URL: ${{ inputs.url }}
         run: |
           set -euo pipefail
           python3 - "$SOURCE_URL" "$PACKAGE_NAME" <<'PY'
           import sys,urllib.parse,re
           u=urllib.parse.urlparse(sys.argv[1])
           if u.scheme!="https" or not u.netloc: raise SystemExit("URL HTTPS tidak valid")
-          if not re.fullmatch(r"[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+",sys.argv[2]): raise SystemExit("Package name tidak valid")
+          if not re.fullmatch(r"[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+",sys.argv[2]): raise SystemExit("Package name tidak valid")
           PY
           mkdir -p android/app/src/main/assets/site
           wget --recursive --level=3 --page-requisites --convert-links --adjust-extension --no-parent --directory-prefix=/tmp/site "$SOURCE_URL"
@@ -60,7 +60,7 @@ jobs:
           import os,pathlib,re,xml.sax.saxutils
           p=pathlib.Path("android/app/build.gradle")
           s=p.read_text()
-          s=re.sub(r'applicationId\\s+"[^"]+"','applicationId "'+os.environ["PACKAGE_NAME"]+'"',s)
+          s=re.sub(r'applicationId\s+"[^"]+"','applicationId "'+os.environ["PACKAGE_NAME"]+'"',s)
           p.write_text(s)
           n=xml.sax.saxutils.escape(os.environ["APP_NAME"][:28])
           pathlib.Path("android/app/src/main/res/values/strings.xml").write_text(f'<resources><string name="app_name">{n}</string><string name="splash_text">Selamat Datang</string></resources>')
@@ -79,9 +79,9 @@ jobs:
       - name: Publish APK release
         if: github.event_name == 'workflow_dispatch'
         env:
-          GH_TOKEN: \${{ github.token }}
-          JOB_ID: \${{ inputs.job_id }}
-          APP_NAME: \${{ inputs.app_name }}
+          GH_TOKEN: ${{ github.token }}
+          JOB_ID: ${{ inputs.job_id }}
+          APP_NAME: ${{ inputs.app_name }}
         run: |
           set -euo pipefail
           gh release create "apk-$JOB_ID" android/app/build/outputs/apk/debug/app-debug.apk --title "$APP_NAME APK" --notes "APK AMIR APK BUILDER. Build ID: $JOB_ID"
