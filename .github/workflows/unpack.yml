@@ -1,0 +1,38 @@
+
+name: Extract AMIR APK BUILDER
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          mkdir -p /tmp/amir-unpack
+
+          unzip -q AMIR-APK-BUILDER.zip \
+            -d /tmp/amir-unpack
+
+          cp -a /tmp/amir-unpack/AMIR-APK-BUILDER/. .
+
+          rm -f AMIR-APK-BUILDER.zip
+
+      - name: Save extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+
+          git commit -m "Extract AMIR APK BUILDER project" || true
+
+          git push
