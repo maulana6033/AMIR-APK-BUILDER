@@ -7,22 +7,75 @@
 <main><section class="hero"><div class="eyebrow">ANDROID APP CREATION STUDIO</div><h1>Website kamu,<br><em>jadi aplikasi Android.</em></h1><p>Buat APK Android dari website HTTPS. Tentukan nama aplikasi dan identitas paketnya.</p><div class="pills"><span>URL → APK</span><span>Android WebView</span><span>Tanpa R2</span></div></section>
 <section class="panel"><div class="section-head"><div><small>LANGKAH 01</small><h2>Sumber website</h2></div><span class="step">01 / 03</span></div><label>Alamat website HTTPS</label><input type="url" id="websiteUrl" placeholder="https://contoh.com"><p class="hint">Website harus publik dan boleh kamu kemas menjadi aplikasi.</p></section>
 <section class="panel"><div class="section-head"><div><small>LANGKAH 02</small><h2>Identitas aplikasi</h2></div><span class="step">02 / 03</span></div><label>Nama aplikasi</label><input id="appName" value="Aplikasi Saya" maxlength="28"><label>Package name</label><input id="packageName" value="com.amir.builder.app"><p class="hint">Contoh: com.nama.aplikasi — gunakan huruf kecil, angka, dan garis bawah.</p>
-<label>Ikon aplikasi (opsional)</label><input type="file" id="appIcon" accept="image/png,image/jpeg,image/webp"><p class="hint">Pilih PNG, JPG, atau WebP. Maksimal 40 KB. Jika kosong, ikon bawaan digunakan.</p><img id="iconPreview" alt="Pratinjau ikon aplikasi" class="hidden" style="width:88px;height:88px;object-fit:cover;border-radius:18px;border:1px solid #20e69b;margin-top:10px"></section>
+<label>Ikon aplikasi (opsional)</label><input type="file" id="appIcon" accept="image/png,image/jpeg,image/webp" hidden><button type="button" id="pickIcon" style="padding:13px 18px;border:1px solid #20e69b;border-radius:9px;background:#103c2b;color:#eafff4;font-weight:bold;cursor:pointer">PILIH IKON</button> <button type="button" id="clearIcon" style="padding:13px 14px;border:1px solid #456;border-radius:9px;background:#102019;color:#cce8d8;cursor:pointer">HAPUS</button><p class="hint" id="iconHint">Pilih PNG, JPG, atau WebP. Gambar besar akan otomatis diperkecil agar bisa diproses. Jika kosong, ikon bawaan digunakan.</p><img id="iconPreview" alt="Pratinjau ikon aplikasi" class="hidden" style="width:88px;height:88px;object-fit:cover;border-radius:18px;border:1px solid #20e69b;margin-top:10px"></section>
 <section class="panel"><div class="section-head"><div><small>LANGKAH 03</small><h2>Build aplikasi</h2></div><span class="step">03 / 03</span></div><label><input type="checkbox" id="terms"> Saya memiliki hak untuk mengemas website ini.</label><button class="primary" id="buildBtn">✦ MULAI BUILD APK</button><div class="status" id="status">Siap membuat aplikasi Android.</div><div class="result hidden" id="result"></div></section></main>
 <footer>AMIR APK BUILDER • Emerald Edition<p>Website to Android Application Builder</p></footer>
 <script>
 const API_BASE="https://amir-apk-builder-api.amirmaulana603.workers.dev";
 const $=id=>document.getElementById(id),wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 let iconBase64="";
-$("appIcon").addEventListener("change",async e=>{
- const f=e.target.files&&e.target.files[0],preview=$("iconPreview");
+const iconInput=$("appIcon"),iconPreview=$("iconPreview"),iconHint=$("iconHint");
+$("pickIcon").addEventListener("click",()=>iconInput.click());
+$("clearIcon").addEventListener("click",()=>{iconInput.value="";iconBase64="";iconPreview.removeAttribute("src");iconPreview.classList.add("hidden");iconHint.textContent="Ikon dihapus. Ikon bawaan akan digunakan.";});
+iconInput.addEventListener("change",async e=>{
+ const f=e.target.files&&e.target.files[0];
  iconBase64="";
- if(!f){preview.classList.add("hidden");return}
- if(!["image/png","image/jpeg","image/webp"].includes(f.type)){e.target.value="";preview.classList.add("hidden");$("status").textContent="Ikon harus berupa PNG, JPG, atau WebP.";return}
- if(f.size>40960){e.target.value="";preview.classList.add("hidden");$("status").textContent="Ukuran ikon maksimal 40 KB. Pilih gambar yang lebih kecil.";return}
- const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(f)});
- iconBase64=String(data).split(",")[1]||"";
- preview.src=String(data);preview.classList.remove("hidden");
+ iconPreview.classList.add("hidden");
+ if(!f){iconHint.textContent="Belum ada ikon dipilih.";return;}
+ if(!["image/png","image/jpeg","image/webp"].includes(f.type)){
+  e.target.value="";
+  iconHint.textContent="Format tidak didukung. Pilih file PNG, JPG, atau WebP.";
+  return;
+ }
+ try{
+  iconHint.textContent="Memproses ikon…";
+  const data=await new Promise((resolve,reject)=>{
+   const reader=new FileReader();
+   reader.onload=()=>resolve(String(reader.result||""));
+   reader.onerror=()=>reject(new Error("File gambar tidak dapat dibaca."));
+   reader.readAsDataURL(f);
+  });
+  let output=data;
+  let bytes=atob(data.split(",")[1]||"").length;
+  if(bytes>40000){
+   const img=await new Promise((resolve,reject)=>{
+    const image=new Image();
+    image.onload=()=>resolve(image);
+    image.onerror=()=>reject(new Error("Gambar tidak dapat dibuka. Coba file gambar lain."));
+    image.src=data;
+   });
+   const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+   if(!ctx)throw new Error("Browser tidak mendukung pemrosesan gambar.");
+   let side=512,blob=null;
+   for(let sizeTry=0;sizeTry<5;sizeTry++){
+    canvas.width=side;canvas.height=side;
+    ctx.fillStyle="#ffffff";ctx.fillRect(0,0,side,side);
+    const scale=Math.min(side/img.width,side/img.height),w=img.width*scale,h=img.height*scale;
+    ctx.drawImage(img,(side-w)/2,(side-h)/2,w,h);
+    for(let quality=0.82;quality>=0.42;quality-=0.1){
+     blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",quality));
+     if(blob&&blob.size<=40000)break;
+    }
+    if(blob&&blob.size<=40000)break;
+    side=Math.floor(side*0.8);
+   }
+   if(!blob||blob.size>40000)throw new Error("Gambar terlalu rumit untuk diperkecil otomatis. Coba gambar yang lebih sederhana.");
+   output=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(String(reader.result||""));
+    reader.onerror=()=>reject(new Error("Hasil ikon gagal dibaca."));
+    reader.readAsDataURL(blob);
+   });
+  }
+  iconBase64=output.split(",")[1]||"";
+  if(!iconBase64)throw new Error("Data ikon kosong. Pilih ulang gambar.");
+  iconPreview.src=output;
+  iconPreview.classList.remove("hidden");
+  iconHint.textContent="Ikon siap digunakan: "+f.name+" (diproses otomatis bila ukurannya besar).";
+ }catch(err){
+  iconInput.value="";iconBase64="";
+  iconHint.textContent=err.message||"Gagal memproses ikon. Coba pilih gambar lain.";
+ }
 });
 async function checkJob(jobId){
  for(let i=0;i<180;i++){
