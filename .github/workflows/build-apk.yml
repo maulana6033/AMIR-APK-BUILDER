@@ -86,6 +86,20 @@ jobs:
           set -euo pipefail
           gh release create "apk-$JOB_ID" android/app/build/outputs/apk/debug/app-debug.apk --title "$APP_NAME APK" --notes "APK AMIR APK BUILDER. Build ID: $JOB_ID"
 
+      - name: Keep only the 5 newest generated APK releases
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release list --limit 1000 --json tagName,createdAt --jq 'sort_by(.createdAt) | reverse | .[5:] | .[].tagName' > /tmp/old-apk-releases.txt
+          while IFS= read -r tag; do
+            [ -n "$tag" ] || continue
+            case "$tag" in
+              apk-*) gh release delete "$tag" --yes --cleanup-tag ;;
+            esac
+          done < /tmp/old-apk-releases.txt
+
       - name: Upload default APK artifact
         if: github.event_name == 'push'
         uses: actions/upload-artifact@v4
