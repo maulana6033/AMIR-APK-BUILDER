@@ -1,17 +1,44 @@
-package com.amir.builder.app;
-import android.app.Activity;
-import android.os.Bundle;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
-import android.webkit.WebChromeClient;
-import android.webkit.WebSettings;
-import android.view.ViewGroup;
-public class MainActivity extends Activity {
- @Override public void onCreate(Bundle b){super.onCreate(b);
-  WebView w=new WebView(this);w.setLayoutParams(new ViewGroup.LayoutParams(-1,-1));
-  WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);
-  w.setWebViewClient(new WebViewClient());w.setWebChromeClient(new WebChromeClient());
-  setContentView(w);w.loadUrl("file:///android_asset/site/index.html");
- }
- @Override public void onBackPressed(){WebView w=(WebView)((ViewGroup)findViewById(android.R.id.content)).getChildAt(0);if(w.canGoBack())w.goBack();else super.onBackPressed();}
-}
+
+name: Build AMIR APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Prepare website assets
+        run: |
+          mkdir -p android/app/src/main/assets/site
+          cp -r site/. android/app/src/main/assets/site/
+
+      - name: Build APK
+        working-directory: android
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AMIR-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
