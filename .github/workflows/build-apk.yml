@@ -100,7 +100,11 @@ jobs:
           if "</resources>" in existing:
               existing=existing.replace("</resources>",'<color name="ic_launcher_background">#0B2A1D</color></resources>')
           colors.write_text(existing)
-          print("CUSTOM LAUNCHER ICON RESOURCES GENERATED:", ", ".join(sizes), "plus adaptive icon")
+          # Also replace the original drawable referenced by the current app resources.
+          fallback=res/"drawable/app_icon.png"
+          fallback.parent.mkdir(parents=True,exist_ok=True)
+          ImageOps.fit(source,(512,512),method=Image.Resampling.LANCZOS).save(fallback,format="PNG",optimize=True)
+          print("CUSTOM LAUNCHER ICON RESOURCES GENERATED:", ", ".join(sizes), "plus adaptive icon and drawable fallback")
           PYICON
           python3 - <<'PY'
           import os,pathlib,re,xml.sax.saxutils
