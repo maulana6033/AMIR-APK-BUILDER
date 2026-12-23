@@ -14,19 +14,30 @@ const API_BASE="https://amir-apk-builder-api.amirmaulana603.workers.dev";
 const $=id=>document.getElementById(id),wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function checkJob(jobId){
  for(let i=0;i<180;i++){
-  await wait(5000);
-  const r=await fetch(API_BASE+"/api/status/"+encodeURIComponent(jobId)),d=await r.json();
-  if(!r.ok)throw Error(d.error||"Gagal memeriksa status.");
+  await wait(i===0?2500:5000);
+  let r,d;
+  try{
+   r=await fetch(API_BASE+"/api/status/"+encodeURIComponent(jobId),{cache:"no-store"});
+   d=await r.json();
+  }catch(e){throw Error("Koneksi pemeriksaan status terputus. Muat ulang halaman dan coba lagi.");}
+  if(!r.ok)throw Error(d.error||("Gagal memeriksa status (HTTP "+r.status+")."));
   if(d.status==="done"){
-   $("status").textContent="APK berhasil dibuat!";
-   $("result").classList.remove("hidden");
-   $("result").innerHTML='<strong>Build selesai.</strong><p>APK siap diunduh.</p><a href="'+d.downloadUrl+'" style="display:inline-block;padding:12px 16px;border-radius:9px;background:#20e69b;color:#04160e;text-decoration:none;font-weight:bold">⬇ UNDUH APK</a>';
+   $("status").textContent="APK berhasil dibuat. Tekan tombol unduh di bawah.";
+   const box=$("result");box.classList.remove("hidden");box.replaceChildren();
+   const title=document.createElement("strong");title.textContent="Build selesai.";
+   const note=document.createElement("p");note.textContent="Jika unduhan tidak langsung dimulai, izinkan pembukaan tab atau unduhan dari browser.";
+   const link=document.createElement("a");
+   link.href=API_BASE+"/api/download?id="+encodeURIComponent(jobId);
+   link.target="_blank";link.rel="noopener";
+   link.textContent="⬇ UNDUH APK";
+   link.style.cssText="display:inline-block;padding:14px 18px;border-radius:9px;background:#20e69b;color:#04160e;text-decoration:none;font-weight:bold";
+   box.append(title,note,link);
    return;
   }
   if(d.status==="failed")throw Error(d.error||"Build gagal. Periksa log GitHub Actions.");
-  $("status").textContent="Build sedang diproses ("+(i+1)+"/180)…";
+  $("status").textContent=d.status==="building"?"GitHub sedang membuat APK ("+(i+1)+"/180)…":"Permintaan build sedang dalam antrean ("+(i+1)+"/180)…";
  }
- throw Error("Build terlalu lama. Periksa GitHub Actions.");
+ throw Error("Build belum selesai setelah 15 menit. Periksa status di GitHub Actions sebelum mengulang build.");
 }
 $("buildBtn").onclick=async()=>{
  const btn=$("buildBtn"),status=$("status"),result=$("result");
@@ -38,9 +49,11 @@ $("buildBtn").onclick=async()=>{
  btn.disabled=true;btn.textContent="MENGIRIM…";result.classList.add("hidden");
  try{
   status.textContent="Mengirim permintaan ke server builder…";
-  const r=await fetch(API_BASE+"/api/build",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url,appName,packageName})}),d=await r.json();
-  if(!r.ok)throw Error(d.error||"Server menolak permintaan.");
-  status.textContent="Permintaan diterima. Menunggu GitHub Actions…";
+  const r=await fetch(API_BASE+"/api/build",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url,appName,packageName})});
+  let d;try{d=await r.json()}catch{throw Error("Respons server tidak terbaca. Coba muat ulang halaman.");}
+  if(!r.ok)throw Error(d.error||("Server menolak permintaan (HTTP "+r.status+")."));
+  if(!d.jobId)throw Error("Server belum memberikan ID build. Periksa konfigurasi Worker.");
+  status.textContent="Permintaan diterima. Memeriksa antrean build…";
   await checkJob(d.jobId);
  }catch(e){status.textContent="Build belum berhasil: "+(e.message||"Kesalahan koneksi.")}
  finally{btn.disabled=false;btn.textContent="✦ MULAI BUILD APK"}
