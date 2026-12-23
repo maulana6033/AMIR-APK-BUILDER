@@ -146,84 +146,82 @@ AMIR APK BUILDER • Emerald Edition
 </footer>
 
 <script>
+/*
+ * Isi alamat Worker setelah Cloudflare Worker di-deploy.
+ * Contoh: https://amir-apk-builder-api.nama-akun.workers.dev
+ */
+const API_BASE = "";
+
 let mode="url";
-
-const urlTab=document.getElementById("urlTab");
-const zipTab=document.getElementById("zipTab");
-const urlPane=document.getElementById("urlPane");
-const zipPane=document.getElementById("zipPane");
-
+const $=id=>document.getElementById(id);
+const urlTab=$("urlTab"), zipTab=$("zipTab"), urlPane=$("urlPane"), zipPane=$("zipPane");
 urlTab.onclick=()=>{
-mode="url";
-urlTab.classList.add("active");
-zipTab.classList.remove("active");
-urlPane.classList.remove("hidden");
-zipPane.classList.add("hidden");
+  mode="url"; urlTab.classList.add("active"); zipTab.classList.remove("active");
+  urlPane.classList.remove("hidden"); zipPane.classList.add("hidden");
 };
-
 zipTab.onclick=()=>{
-mode="zip";
-zipTab.classList.add("active");
-urlTab.classList.remove("active");
-zipPane.classList.remove("hidden");
-urlPane.classList.add("hidden");
+  mode="zip"; zipTab.classList.add("active"); urlTab.classList.remove("active");
+  zipPane.classList.remove("hidden"); urlPane.classList.add("hidden");
 };
-
-document.getElementById("siteZip").onchange=e=>{
-let f=e.target.files[0];
-document.getElementById("fileName").textContent=f?f.name:"Belum ada file dipilih.";
+$("siteZip").onchange=e=>{
+  const f=e.target.files[0]; $("fileName").textContent=f?f.name:"Belum ada file dipilih.";
 };
-
-document.getElementById("appIcon").onchange=e=>{
-let f=e.target.files[0];
-if(!f)return;
-let reader=new FileReader();
-reader.onload=()=>{
-document.getElementById("iconPreview").innerHTML=
-'<img src="'+reader.result+'" style="width:65px;height:65px;object-fit:cover;border-radius:14px">';
+$("appIcon").onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const reader=new FileReader();
+  reader.onload=()=>{$("iconPreview").innerHTML='<img src="'+reader.result+'" style="width:65px;height:65px;object-fit:cover;border-radius:14px">';};
+  reader.readAsDataURL(f);
 };
-reader.readAsDataURL(f);
-};
-
-document.getElementById("buildBtn").onclick=()=>{
-let status=document.getElementById("status");
-let url=document.getElementById("websiteUrl").value.trim();
-let name=document.getElementById("appName").value.trim();
-let pkg=document.getElementById("packageName").value.trim();
-let terms=document.getElementById("terms").checked;
-
-if(!terms){
-status.textContent="Centang persetujuan terlebih dahulu.";
-return;
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function checkJob(jobId){
+  for(let i=0;i<180;i++){
+    await wait(5000);
+    const r=await fetch(API_BASE.replace(/\/$/,"")+"/api/status/"+encodeURIComponent(jobId));
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||"Gagal memeriksa status build.");
+    if(d.status==="done"){
+      $("status").textContent="APK berhasil dibuat!";
+      $("result").classList.remove("hidden");
+      $("result").innerHTML='<strong>Build selesai.</strong><p>APK kamu sudah siap diunduh.</p><a href="'+API_BASE.replace(/\/$/,"")+'/api/download/'+encodeURIComponent(jobId)+'" style="display:inline-block;padding:12px 16px;border-radius:9px;background:#20e69b;color:#04160e;text-decoration:none;font-weight:bold">⬇ UNDUH APK</a>';
+      return;
+    }
+    if(d.status==="failed") throw new Error(d.error||"Build gagal. Periksa GitHub Actions.");
+    $("status").textContent="Build sedang diproses ("+(i+1)+"/180)…";
+  }
+  throw new Error("Build terlalu lama. Periksa GitHub Actions untuk status terbaru.");
 }
-
-if(!name||!pkg){
-status.textContent="Nama aplikasi dan package name wajib diisi.";
-return;
-}
-
-if(!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(pkg)){
-status.textContent="Format package name tidak valid.";
-return;
-}
-
-if(mode==="url"&&(!url.startsWith("https://"))){
-status.textContent="Masukkan alamat website HTTPS yang valid.";
-return;
-}
-
-if(mode==="zip"){
-status.textContent="Fitur upload ZIP memerlukan koneksi ke server builder.";
-return;
-}
-
-status.textContent="Data siap. Menghubungkan ke server builder...";
-
-document.getElementById("result").classList.remove("hidden");
-document.getElementById("result").textContent=
-"Nama: "+name+" | Package: "+pkg+
-" | Website: "+url+
-". Server build belum dikonfigurasi.";
+$("buildBtn").onclick=async()=>{
+  const status=$("status"), result=$("result"), btn=$("buildBtn");
+  const url=$("websiteUrl").value.trim(), name=$("appName").value.trim(), pkg=$("packageName").value.trim();
+  if(!API_BASE){
+    status.textContent="Server belum disambungkan. Worker Cloudflare harus di-deploy dan alamatnya dimasukkan ke API_BASE.";
+    result.classList.add("hidden"); return;
+  }
+  if(!$("terms").checked){status.textContent="Centang persetujuan terlebih dahulu.";return;}
+  if(!name||!pkg){status.textContent="Nama aplikasi dan package name wajib diisi.";return;}
+  if(!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(pkg)){status.textContent="Format package name tidak valid.";return;}
+  if(mode==="url"&&!/^https:\/\//i.test(url)){status.textContent="Masukkan alamat website HTTPS yang valid.";return;}
+  if(mode==="zip"&&!$("siteZip").files[0]){status.textContent="Pilih file ZIP website terlebih dahulu.";return;}
+  const form=new FormData();
+  form.append("mode",mode); form.append("appName",name); form.append("packageName",pkg);
+  form.append("accent",$("accent").value); form.append("splashText",$("splashText").value);
+  if(mode==="url") form.append("url",url);
+  else form.append("siteZip",$("siteZip").files[0]);
+  if($("appIcon").files[0]) form.append("icon",$("appIcon").files[0]);
+  btn.disabled=true; btn.textContent="MENGIRIM…"; result.classList.add("hidden");
+  try{
+    status.textContent="Mengirim permintaan ke server builder…";
+    const response=await fetch(API_BASE.replace(/\/$/,"")+"/api/build",{method:"POST",body:form});
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error||"Server menolak permintaan build.");
+    if(!data.jobId) throw new Error("Server tidak mengembalikan ID build.");
+    status.textContent="Permintaan diterima. Menunggu GitHub Actions membangun APK…";
+    await checkJob(data.jobId);
+  }catch(error){
+    status.textContent="Build belum berhasil: "+(error.message||"Terjadi kesalahan koneksi.");
+  }finally{
+    btn.disabled=false; btn.textContent="✦ MULAI BUILD APK";
+  }
 };
 </script>
 </body>
