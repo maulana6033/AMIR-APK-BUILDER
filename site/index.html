@@ -12,6 +12,7 @@
 <footer>AMIR APK BUILDER • Emerald Edition<p>Website to Android Application Builder</p></footer>
 <script>
 const API_BASE="https://amir-apk-builder-api.amirmaulana603.workers.dev";
+const $=id=>document.getElementById(id),wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 let iconBase64="";
 $("appIcon").addEventListener("change",async e=>{
  const f=e.target.files&&e.target.files[0],preview=$("iconPreview");
@@ -23,7 +24,6 @@ $("appIcon").addEventListener("change",async e=>{
  iconBase64=String(data).split(",")[1]||"";
  preview.src=String(data);preview.classList.remove("hidden");
 });
-const $=id=>document.getElementById(id),wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function checkJob(jobId){
  for(let i=0;i<180;i++){
   await wait(i===0?2500:5000);
