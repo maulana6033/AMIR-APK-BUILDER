@@ -12,31 +12,21 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Check ZIP
-        run: |
-          test -f AMIR-APK-BUILDER.zip
-
-      - name: Extract project
+      - name: Extract ZIP
         run: |
           mkdir -p /tmp/amir-extract
           unzip -q AMIR-APK-BUILDER.zip -d /tmp/amir-extract
+          cp -a /tmp/amir-extract/AMIR-APK-BUILDER/. .
 
-          if [ -d /tmp/amir-extract/AMIR-APK-BUILDER ]; then
-            cp -a /tmp/amir-extract/AMIR-APK-BUILDER/. .
-          else
-            cp -a /tmp/amir-extract/. .
-          fi
-
-          rm -f AMIR-APK-BUILDER.zip
-
-      - name: Save extracted files
+      - name: Save project files
         run: |
+          rm -f AMIR-APK-BUILDER.zip
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
           git add -A
+          git reset -- .github/workflows/build-apk.yml
           git commit -m "Extract AMIR APK BUILDER project"
           git push
