@@ -1,44 +1,50 @@
 
-name: Build AMIR APK
+package com.amir.builder.app;
 
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
+import android.app.Activity;
+import android.os.Bundle;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.webkit.WebChromeClient;
+import android.webkit.WebSettings;
+import android.view.ViewGroup;
 
-permissions:
-  contents: read
+public class MainActivity extends Activity {
 
-jobs:
-  build:
-    runs-on: ubuntu-22.04
+    private WebView webView;
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
 
-      - name: Setup Java
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '17'
+        webView = new WebView(this);
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        webView.setLayoutParams(
+            new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        );
 
-      - name: Prepare website assets
-        run: |
-          mkdir -p android/app/src/main/assets/site
-          cp -r site/. android/app/src/main/assets/site/
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setAllowFileAccess(true);
 
-      - name: Build APK
-        working-directory: android
-        run: gradle --no-daemon assembleDebug
+        webView.setWebViewClient(new WebViewClient());
+        webView.setWebChromeClient(new WebChromeClient());
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: AMIR-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+        setContentView(webView);
+
+        webView.loadUrl("file:///android_asset/site/index.html");
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
+    }
+}
