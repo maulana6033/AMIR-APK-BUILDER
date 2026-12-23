@@ -1,1 +1,230 @@
-<!doctype html><html><body><h2>AMIR APK BUILDER</h2><p>Preparing app content…</p></body></html>
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06130f">
+<title>AMIR APK BUILDER</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#06130f;color:#eafff4;font-family:Arial,sans-serif}
+.top{padding:20px;display:flex;justify-content:space-between;border-bottom:1px solid #164a36}
+.brand{font-size:19px;font-weight:bold;color:#fff}
+.brand b,em{color:#20e69b}
+.public{font-size:10px;color:#20e69b}
+main{max-width:850px;margin:auto;padding:20px}
+.hero{padding:35px 10px}
+.eyebrow,small{color:#20d58e;font-size:11px;letter-spacing:2px}
+h1{font-size:35px;line-height:1.2}
+p{color:#a7c5b7;line-height:1.6}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pills span{background:#103c2b;padding:9px 12px;border-radius:20px;font-size:12px}
+.panel{background:#0c2119;border:1px solid #1c503b;border-radius:17px;padding:20px;margin:18px 0}
+h2{margin:8px 0 20px;font-size:22px}
+.section-head{display:flex;justify-content:space-between;align-items:center}
+.step{color:#70a98d;font-size:12px}
+.tabs{display:flex;gap:8px;margin-bottom:20px}
+button,.file-button{cursor:pointer;border:0;border-radius:9px;padding:13px;background:#153c2b;color:white}
+.tab.active{background:#16a96e}
+label{display:block;font-size:13px;margin:14px 0 8px}
+input[type=text],input[type=url],input:not([type]){width:100%;padding:14px;border-radius:9px;background:#06150f;border:1px solid #285640;color:white}
+input[type=color]{width:100%;height:45px;background:#06150f;border:0}
+input[type=file]{max-width:100%;color:#b8d9c8}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hint{font-size:11px;color:#8eaf9e}
+.hidden{display:none!important}
+.drop{padding:22px;border:1px dashed #39966b;border-radius:12px;text-align:center}
+.icon-row{display:flex;gap:16px;align-items:center}
+.icon-preview{width:65px;height:65px;border-radius:14px;background:#176b48;display:grid;place-items:center;font-size:30px}
+.check{display:flex;gap:10px;align-items:flex-start}
+.primary{width:100%;background:linear-gradient(100deg,#13a96c,#22e69b);color:#04160e;font-weight:bold;font-size:15px;padding:17px;margin-top:20px}
+.status{margin-top:15px;padding:14px;background:#06150f;border-radius:9px;color:#a8d9bd;font-size:13px}
+.result{padding:15px;margin-top:12px;background:#123e2b;border-radius:10px}
+footer{text-align:center;padding:30px;color:#81a997;font-size:12px}
+@media(max-width:550px){.grid{grid-template-columns:1fr}h1{font-size:29px}}
+</style>
+</head>
+
+<body>
+<header class="top">
+<div class="brand">◆ AMIR <b>APK BUILDER</b></div>
+<span class="public">PUBLIC BUILDER</span>
+</header>
+
+<main>
+<section class="hero">
+<div class="eyebrow">ANDROID APP CREATION STUDIO</div>
+<h1>Website kamu,<br><em>jadi aplikasi Android.</em></h1>
+<p>Buat APK dari alamat website atau file HTML/ZIP. Atur nama aplikasi dan ikon sebelum build.</p>
+<div class="pills">
+<span>URL → APK</span><span>HTML / ZIP → APK</span><span>Custom Icon</span>
+</div>
+</section>
+
+<section class="panel">
+<div class="section-head">
+<div><small>LANGKAH 01</small><h2>Sumber website</h2></div>
+<span class="step">01 / 03</span>
+</div>
+
+<div class="tabs">
+<button class="tab active" id="urlTab">Alamat URL</button>
+<button class="tab" id="zipTab">File HTML / ZIP</button>
+</div>
+
+<div id="urlPane">
+<label>Alamat website HTTPS</label>
+<input type="url" id="websiteUrl" placeholder="https://contoh.com">
+<p class="hint">Gunakan website publik yang kamu miliki atau berhak gunakan.</p>
+</div>
+
+<div id="zipPane" class="hidden">
+<label>Pilih file ZIP website</label>
+<input type="file" id="siteZip" accept=".zip">
+<p class="hint" id="fileName">Belum ada file dipilih.</p>
+</div>
+</section>
+
+<section class="panel">
+<div class="section-head">
+<div><small>LANGKAH 02</small><h2>Identitas aplikasi</h2></div>
+<span class="step">02 / 03</span>
+</div>
+
+<div class="grid">
+<div>
+<label>Nama aplikasi</label>
+<input type="text" id="appName" value="Aplikasi Saya" maxlength="28">
+</div>
+<div>
+<label>Package name</label>
+<input type="text" id="packageName" value="com.amir.builder.app">
+</div>
+</div>
+
+<label>Ikon aplikasi</label>
+<div class="icon-row">
+<div class="icon-preview" id="iconPreview">◆</div>
+<input type="file" id="appIcon" accept="image/png,image/jpeg">
+</div>
+
+<div class="grid">
+<div>
+<label>Warna aksen</label>
+<input type="color" id="accent" value="#18d58b">
+</div>
+<div>
+<label>Teks layar pembuka</label>
+<input type="text" id="splashText" value="Selamat Datang">
+</div>
+</div>
+</section>
+
+<section class="panel">
+<div class="section-head">
+<div><small>LANGKAH 03</small><h2>Build aplikasi</h2></div>
+<span class="step">03 / 03</span>
+</div>
+
+<label class="check">
+<input type="checkbox" id="terms">
+<span>Saya memiliki hak untuk mengemas website atau file ini.</span>
+</label>
+
+<button class="primary" id="buildBtn">✦ MULAI BUILD APK</button>
+<div class="status" id="status">Siap membuat aplikasi Android.</div>
+<div class="result hidden" id="result"></div>
+</section>
+
+</main>
+
+<footer>
+AMIR APK BUILDER • Emerald Edition
+<p>Website to Android Application Builder</p>
+</footer>
+
+<script>
+let mode="url";
+
+const urlTab=document.getElementById("urlTab");
+const zipTab=document.getElementById("zipTab");
+const urlPane=document.getElementById("urlPane");
+const zipPane=document.getElementById("zipPane");
+
+urlTab.onclick=()=>{
+mode="url";
+urlTab.classList.add("active");
+zipTab.classList.remove("active");
+urlPane.classList.remove("hidden");
+zipPane.classList.add("hidden");
+};
+
+zipTab.onclick=()=>{
+mode="zip";
+zipTab.classList.add("active");
+urlTab.classList.remove("active");
+zipPane.classList.remove("hidden");
+urlPane.classList.add("hidden");
+};
+
+document.getElementById("siteZip").onchange=e=>{
+let f=e.target.files[0];
+document.getElementById("fileName").textContent=f?f.name:"Belum ada file dipilih.";
+};
+
+document.getElementById("appIcon").onchange=e=>{
+let f=e.target.files[0];
+if(!f)return;
+let reader=new FileReader();
+reader.onload=()=>{
+document.getElementById("iconPreview").innerHTML=
+'<img src="'+reader.result+'" style="width:65px;height:65px;object-fit:cover;border-radius:14px">';
+};
+reader.readAsDataURL(f);
+};
+
+document.getElementById("buildBtn").onclick=()=>{
+let status=document.getElementById("status");
+let url=document.getElementById("websiteUrl").value.trim();
+let name=document.getElementById("appName").value.trim();
+let pkg=document.getElementById("packageName").value.trim();
+let terms=document.getElementById("terms").checked;
+
+if(!terms){
+status.textContent="Centang persetujuan terlebih dahulu.";
+return;
+}
+
+if(!name||!pkg){
+status.textContent="Nama aplikasi dan package name wajib diisi.";
+return;
+}
+
+if(!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(pkg)){
+status.textContent="Format package name tidak valid.";
+return;
+}
+
+if(mode==="url"&&(!url.startsWith("https://"))){
+status.textContent="Masukkan alamat website HTTPS yang valid.";
+return;
+}
+
+if(mode==="zip"){
+status.textContent="Fitur upload ZIP memerlukan koneksi ke server builder.";
+return;
+}
+
+status.textContent="Data siap. Menghubungkan ke server builder...";
+
+document.getElementById("result").classList.remove("hidden");
+document.getElementById("result").textContent=
+"Nama: "+name+" | Package: "+pkg+
+" | Website: "+url+
+". Server build belum dikonfigurasi.";
+};
+</script>
+</body>
+</html>
