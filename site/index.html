@@ -13,7 +13,7 @@
 <script>
 const API_BASE="https://amir-apk-builder-api.amirmaulana603.workers.dev";
 const $=id=>document.getElementById(id),wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-let iconBase64="";
+let iconBase64="",iconProcessing=false;
 const iconInput=$("appIcon"),iconPreview=$("iconPreview"),iconHint=$("iconHint");
 const ICON_STORAGE_KEY="amir_apk_builder_custom_icon_v1";
 try{
@@ -26,11 +26,14 @@ try{
 $("clearIcon").addEventListener("click",()=>{iconInput.value="";iconBase64="";try{localStorage.removeItem(ICON_STORAGE_KEY)}catch(e){}iconPreview.removeAttribute("src");iconPreview.classList.add("hidden");iconHint.textContent="Ikon dihapus. Ikon bawaan akan digunakan.";});
 iconInput.addEventListener("change",async e=>{
  const f=e.target.files&&e.target.files[0];
+ iconProcessing=true;
+ $("buildBtn").disabled=true;
  iconBase64="";
  iconPreview.classList.add("hidden");
- if(!f){iconHint.textContent="Belum ada ikon dipilih.";return;}
- if(!["image/png","image/jpeg","image/webp"].includes(f.type)){
+ if(!f){iconProcessing=false;$("buildBtn").disabled=false;iconHint.textContent="Belum ada ikon dipilih.";return;}
+ if(f.type&&!["image/png","image/jpeg","image/webp"].includes(f.type)){
   e.target.value="";
+  iconProcessing=false;$("buildBtn").disabled=false;
   iconHint.textContent="Format tidak didukung. Pilih file PNG, JPG, atau WebP.";
   return;
  }
@@ -83,6 +86,8 @@ iconInput.addEventListener("change",async e=>{
  }catch(err){
   iconInput.value="";iconBase64="";try{localStorage.removeItem(ICON_STORAGE_KEY)}catch(e){}
   iconHint.textContent=err.message||"Gagal memproses ikon. Coba pilih gambar lain.";
+ }finally{
+  iconProcessing=false;$("buildBtn").disabled=false;
  }
 });
 async function checkJob(jobId){
