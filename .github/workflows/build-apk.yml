@@ -33,6 +33,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v5
@@ -57,7 +58,7 @@ jobs:
           if not re.fullmatch(r"[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+",sys.argv[2]): raise SystemExit("Package name tidak valid")
           PY
           mkdir -p android/app/src/main/assets/site
-          wget --recursive --level=3 --page-requisites --convert-links --adjust-extension --no-parent --directory-prefix=/tmp/site "$SOURCE_URL"
+          wget --timeout=20 --tries=2 --waitretry=2 --recursive --level=3 --page-requisites --convert-links --adjust-extension --no-parent --directory-prefix=/tmp/site "$SOURCE_URL"
           ROOT=$(find /tmp/site -type f \( -name 'index.html' -o -name 'index.html?*' -o -name 'index.html\?*' \) | head -n 1)
           test -n "$ROOT" || { echo "Halaman index.html tidak ditemukan pada website"; find /tmp/site -maxdepth 5 -type f | head -n 40; exit 1; }
           SITE_DIR=$(dirname "$ROOT")
@@ -70,10 +71,12 @@ jobs:
           from PIL import Image,ImageOps
           res=pathlib.Path("android/app/src/main/res")
           encoded=os.environ.get("ICON_BASE64","").strip()
+          if len(encoded)>55000: raise SystemExit("Data ikon terlalu besar; silakan pilih ikon yang lebih kecil")
           if encoded:
               raw=base64.b64decode(encoded,validate=True)
               if len(raw)>40960: raise SystemExit("Ikon melebihi 40 KB")
               source=Image.open(io.BytesIO(raw)).convert("RGBA")
+              if len(raw)>40960: raise SystemExit("Ikon melebihi batas 40 KB")
               print("CUSTOM_ICON_RECEIVED bytes=",len(raw))
           else:
               source=Image.open(res/"drawable/app_icon.png").convert("RGBA")
@@ -106,7 +109,9 @@ jobs:
           fallback=res/"drawable/app_icon.png"
           fallback.parent.mkdir(parents=True,exist_ok=True)
           ImageOps.fit(source,(512,512),method=Image.Resampling.LANCZOS).save(fallback,format="PNG",optimize=True)
+          assert fallback.exists() and fallback.stat().st_size>100, "Ikon launcher gagal dibuat"
           print("CUSTOM LAUNCHER ICON RESOURCES GENERATED:", ", ".join(sizes), "plus adaptive icon and drawable fallback")
+          if encoded: print("ICON_VALIDATION=PASS: custom icon is present in drawable/app_icon.png")
           PYICON
           python3 - <<'PY'
           import os,pathlib,re,xml.sax.saxutils
