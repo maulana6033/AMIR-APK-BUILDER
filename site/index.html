@@ -15,7 +15,15 @@ const API_BASE="https://amir-apk-builder-api.amirmaulana603.workers.dev";
 const $=id=>document.getElementById(id),wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 let iconBase64="";
 const iconInput=$("appIcon"),iconPreview=$("iconPreview"),iconHint=$("iconHint");
-$("clearIcon").addEventListener("click",()=>{iconInput.value="";iconBase64="";iconPreview.removeAttribute("src");iconPreview.classList.add("hidden");iconHint.textContent="Ikon dihapus. Ikon bawaan akan digunakan.";});
+const ICON_STORAGE_KEY="amir_apk_builder_custom_icon_v1";
+try{
+ const savedIcon=localStorage.getItem(ICON_STORAGE_KEY)||"";
+ if(savedIcon.startsWith("data:image/")&&savedIcon.includes(",")){
+  iconBase64=savedIcon.split(",")[1]||"";
+  if(iconBase64){iconPreview.src=savedIcon;iconPreview.classList.remove("hidden");iconHint.textContent="Ikon tersimpan dan siap dikirim."; }
+ }
+}catch(e){}
+$("clearIcon").addEventListener("click",()=>{iconInput.value="";iconBase64="";try{localStorage.removeItem(ICON_STORAGE_KEY)}catch(e){}iconPreview.removeAttribute("src");iconPreview.classList.add("hidden");iconHint.textContent="Ikon dihapus. Ikon bawaan akan digunakan.";});
 iconInput.addEventListener("change",async e=>{
  const f=e.target.files&&e.target.files[0];
  iconBase64="";
@@ -68,11 +76,12 @@ iconInput.addEventListener("change",async e=>{
   }
   iconBase64=output.split(",")[1]||"";
   if(!iconBase64)throw new Error("Data ikon kosong. Pilih ulang gambar.");
+  try{localStorage.setItem(ICON_STORAGE_KEY,output)}catch(e){}
   iconPreview.src=output;
   iconPreview.classList.remove("hidden");
   iconHint.textContent="Ikon siap digunakan: "+f.name+" (diproses otomatis bila ukurannya besar).";
  }catch(err){
-  iconInput.value="";iconBase64="";
+  iconInput.value="";iconBase64="";try{localStorage.removeItem(ICON_STORAGE_KEY)}catch(e){}
   iconHint.textContent=err.message||"Gagal memproses ikon. Coba pilih gambar lain.";
  }
 });
@@ -112,7 +121,7 @@ $("buildBtn").onclick=async()=>{
  if(!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(packageName)){status.textContent="Format package name tidak valid.";return}
  btn.disabled=true;btn.textContent="MENGIRIM…";result.classList.add("hidden");
  try{
-  status.textContent="Mengirim permintaan ke server builder…";
+  status.textContent=iconBase64?"Mengirim build dengan ikon pilihan ("+Math.ceil(iconBase64.length*3/4)+" byte)…":"Mengirim build dengan ikon bawaan…";
   const r=await fetch(API_BASE+"/api/build",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url,appName,packageName,iconBase64})});
   let d;try{d=await r.json()}catch{throw Error("Respons server tidak terbaca. Coba muat ulang halaman.");}
   if(!r.ok)throw Error(d.error||("Server menolak permintaan (HTTP "+r.status+")."));
