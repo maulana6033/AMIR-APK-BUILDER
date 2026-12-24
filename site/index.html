@@ -121,6 +121,9 @@ $("buildBtn").onclick=async()=>{
  const btn=$("buildBtn"),status=$("status"),result=$("result");
  const url=$("websiteUrl").value.trim(),appName=$("appName").value.trim(),packageName=$("packageName").value.trim();
  if(!$("terms").checked){status.textContent="Centang persetujuan terlebih dahulu.";return}
+ if(iconProcessing){status.textContent="Ikon masih diproses. Tunggu sampai tulisan Ikon siap digunakan muncul.";return}
+ if(iconInput.files&&iconInput.files.length&&!iconBase64){status.textContent="Ikon belum siap. Pilih ulang gambar dan tunggu pratinjau selesai.";return}
+ if(iconBase64.length>55000){status.textContent="Data ikon terlalu besar. Hapus ikon lalu pilih gambar yang lebih sederhana.";return}
  if(!appName||!packageName){status.textContent="Nama aplikasi dan package name wajib diisi.";return}
  if(!/^https:\/\//i.test(url)){status.textContent="Masukkan alamat website HTTPS.";return}
  if(!/^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(packageName)){status.textContent="Format package name tidak valid.";return}
