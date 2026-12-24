@@ -19,7 +19,7 @@ main{max-width:760px;margin:auto;padding:22px 16px 40px}.hero{padding:22px 4px 2
 <div class="field"><label for="websiteUrl">Alamat website HTTPS</label><input type="url" id="websiteUrl" placeholder="https://contoh.com"><p class="hint">Website harus bisa dibuka publik dan kamu punya izin untuk mengemasnya.</p></div></section>
 <section class="panel"><div class="paneltop"><div class="num">02</div><div><h2>Identitas aplikasi</h2><p class="sub">Nama dan ikon yang tampil di layar Android.</p></div></div>
 <div class="field"><label for="appName">Nama aplikasi</label><input id="appName" value="Aplikasi Saya" maxlength="28"><p class="hint">Maksimal 28 karakter.</p></div>
-<div class="field"><label for="packageName">Package name</label><input id="packageName" value="com.amir.builder.app" autocapitalize="none" spellcheck="false"><p class="hint">Contoh: com.nama.aplikasi — gunakan huruf kecil, angka, dan garis bawah.</p></div>
+<div class="field"><label for="packageName">Package name</label><input id="packageName" value="com.amir.apps.aplikasi_saya" autocapitalize="none" spellcheck="false"><p class="hint">ID unik dibuat otomatis untuk menghindari bentrok dengan aplikasi lain. Jika ingin memperbarui aplikasi yang sama, gunakan package name yang sama seperti build sebelumnya.</p></div>
 <div class="field"><label>Ikon aplikasi</label><div class="iconrow"><div class="iconbox"><span class="iconplaceholder" id="iconPlaceholder">◆</span><img id="iconPreview" alt="Pratinjau ikon aplikasi" class="hidden"></div><div class="filewrap"><input type="file" id="appIcon" accept="image/png,image/jpeg,image/webp"><button type="button" class="ghost" id="clearIcon">HAPUS IKON</button><p class="hint" id="iconHint">Pilih PNG, JPG, atau WebP. Tunggu sampai ikon siap digunakan.</p></div></div></div>
 </section>
 <section class="panel"><div class="paneltop"><div class="num">03</div><div><h2>Periksa & buat APK</h2><p class="sub">Build hanya dimulai setelah persetujuan.</p></div></div>
@@ -105,6 +105,18 @@ iconInput.addEventListener("change",async e=>{
  }finally{
   iconProcessing=false;$("buildBtn").disabled=false;
  }
+});
+const packageInput=$("packageName");
+let packageWasEdited=false;
+function makeUniquePackage(appName){
+ const slug=(appName||"aplikasi").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,18)||"aplikasi";
+ const suffix=Math.random().toString(36).slice(2,9).padEnd(7,"0");
+ return "com.amir.apps."+slug+"_"+suffix;
+}
+packageInput.value=makeUniquePackage($("appName").value);
+packageInput.addEventListener("input",()=>{packageWasEdited=true;});
+$("appName").addEventListener("input",()=>{
+ if(!packageWasEdited)packageInput.value=makeUniquePackage($("appName").value);
 });
 async function checkJob(jobId){
  for(let i=0;i<180;i++){
