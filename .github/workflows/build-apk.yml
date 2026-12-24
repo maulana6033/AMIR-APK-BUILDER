@@ -58,9 +58,11 @@ jobs:
           PY
           mkdir -p android/app/src/main/assets/site
           wget --recursive --level=3 --page-requisites --convert-links --adjust-extension --no-parent --directory-prefix=/tmp/site "$SOURCE_URL"
-          ROOT=$(find /tmp/site -name index.html -type f | head -n 1)
-          test -n "$ROOT"
-          cp -a "$(dirname "$ROOT")/." android/app/src/main/assets/site/
+          ROOT=$(find /tmp/site -type f \( -name 'index.html' -o -name 'index.html?*' -o -name 'index.html\?*' \) | head -n 1)
+          test -n "$ROOT" || { echo "Halaman index.html tidak ditemukan pada website"; find /tmp/site -maxdepth 5 -type f | head -n 40; exit 1; }
+          SITE_DIR=$(dirname "$ROOT")
+          cp -a "$SITE_DIR/." android/app/src/main/assets/site/
+          if [ "$(basename "$ROOT")" != "index.html" ]; then cp "$ROOT" android/app/src/main/assets/site/index.html; fi
           python3 -m pip install --quiet pillow
           export ICON_BASE64
           python3 - <<'PYICON'
