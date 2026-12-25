@@ -1,8 +1,0 @@
-name = "amir-apk-builder-api"
-main = "src/index.js"
-compatibility_date = "2026-12-01"
-
-[vars]
-GITHUB_OWNER = "maulana6033"
-GITHUB_REPO = "AMIR-APK-BUILDER"
-GITHUB_WORKFLOW = "build-apk.yml"
