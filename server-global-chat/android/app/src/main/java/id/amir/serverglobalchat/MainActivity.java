@@ -20,6 +20,10 @@ public class MainActivity extends Activity {
         web.setBackgroundColor(Color.rgb(6,27,23));
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
+        s.setAllowFileAccess(true);
+        // The bundled, repository-owned HTML must call the remote Worker API from this local WebView.
+        s.setAllowFileAccessFromFileURLs(true);
+        s.setAllowUniversalAccessFromFileURLs(true);
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
         s.setLoadsImagesAutomatically(true);
