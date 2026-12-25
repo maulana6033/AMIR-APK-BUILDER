@@ -10,7 +10,7 @@ MESSAGE_RETENTION_DAYS = "180"
 [[d1_databases]]
 binding = "DB"
 database_name = "server-global-chat"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "ad0c163b-d82c-4d1d-936a-9185d2cc0171"
 migrations_dir = "."
 
 [observability]
