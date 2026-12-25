@@ -1,6 +1,6 @@
 const ROOMS = ["GLOBAL", "SERVER 1", "SERVER 2", "SERVER 3", "SERVER 4", "SERVER 5"];
 const FILTERED_ROOMS = new Set(["GLOBAL", "SERVER 1", "SERVER 2", "SERVER 3"]);
-const BAD_WORDS = ["kata-kasar-contoh"]; // Replace with a carefully maintained moderation list.
+const BAD_WORDS = ["anjing","bangsat","bajingan","goblok","tolol","kontol","memek","fuck","shit","bitch","asshole"];
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
 });
@@ -103,7 +103,7 @@ async function route(req, env) {
     if (!ROOMS.includes(room) && room !== "ALL SERVER") return json({error:"Room tidak dikenal."},400);
     let rows;
     if (room === "ALL SERVER") {
-      rows = await env.DB.prepare("SELECT m.id,m.room,m.kind,m.body,m.media_key,m.reply_to,m.edited_at,m.created_at FROM messages m WHERE m.deleted_at IS NULL AND m.room IN ('SERVER 1','SERVER 2','SERVER 3') ORDER BY m.created_at DESC LIMIT 100").all();
+      rows = await env.DB.prepare("SELECT m.id,m.room,m.kind,m.body,m.media_key,m.reply_to,m.edited_at,m.created_at FROM messages m WHERE m.deleted_at IS NULL AND (m.room IN ('SERVER 1','SERVER 2','SERVER 3') OR (m.room IN ('SERVER 4','SERVER 5') AND m.allow_in_all=1)) ORDER BY m.created_at DESC LIMIT 100").all();
       // SERVER 4/5 posts are intentionally not included in ALL SERVER.
     } else {
       rows = await env.DB.prepare("SELECT id,room,kind,body,media_key,reply_to,edited_at,created_at FROM messages WHERE room=? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 100").bind(room).all();
@@ -124,8 +124,9 @@ async function route(req, env) {
     if (FILTERED_ROOMS.has(room) && hasProfanity(body)) return json({error:"Pesan mengandung kata yang tidak diperbolehkan di room ini."},400);
     if (kind === "text" && !body) return json({error:"Pesan tidak boleh kosong."},400);
     const ts = now(), id = uid();
-    await env.DB.prepare("INSERT INTO messages(id,user_id,room,kind,body,media_key,reply_to,created_at) VALUES(?,?,?,?,?,?,?,?)")
-      .bind(id,user.id,room,kind,body || null,b.mediaKey || null,b.replyTo || null,ts).run();
+    const allowInAll = (room === "SERVER 4" || room === "SERVER 5") && !hasProfanity(body) ? 1 : 0;
+    await env.DB.prepare("INSERT INTO messages(id,user_id,room,kind,body,media_key,reply_to,created_at,allow_in_all) VALUES(?,?,?,?,?,?,?,?,?)")
+      .bind(id,user.id,room,kind,body || null,b.mediaKey || null,b.replyTo || null,ts,allowInAll).run();
     await env.DB.prepare("UPDATE users SET last_active=? WHERE id=?").bind(ts,user.id).run();
     return json({ok:true,id,createdAt:ts});
   }
