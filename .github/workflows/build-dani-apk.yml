@@ -41,3 +41,5 @@ jobs:
           if-no-files-found: error
 
 # Rebuild after restoring the original DANI HTML.
+
+# Trigger fresh APK build with the custom launcher icon.
