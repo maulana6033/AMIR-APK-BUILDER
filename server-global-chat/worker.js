@@ -10,7 +10,7 @@ const enc = new TextEncoder();
 const b64 = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 async function derive(password, salt) {
   const key = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveBits"]);
-  return b64(await crypto.subtle.deriveBits({name:"PBKDF2", salt:enc.encode(salt), iterations:210000, hash:"SHA-256"}, key, 256));
+  return b64(await crypto.subtle.deriveBits({name:"PBKDF2", salt:enc.encode(salt), iterations:100000, hash:"SHA-256"}, key, 256));
 }
 async function sign(payload, secret) {
   const key = await crypto.subtle.importKey("raw", enc.encode(secret), {name:"HMAC", hash:"SHA-256"}, false, ["sign"]);
@@ -75,7 +75,7 @@ async function route(req, env) {
     try {
       await env.DB.prepare("INSERT INTO users(id,phone,password_hash,password_salt,created_at,last_active) VALUES(?,?,?,?,?,?)")
         .bind(id,phone,hash,salt,ts,ts).run();
-    } catch { return json({error:"Nomor telepon sudah terdaftar."},409); }
+    } catch (e) { const message=String(e?.message||e); if (/unique|constraint|users\.phone/i.test(message)) return json({error:"Nomor telepon sudah terdaftar."},409); console.error("REGISTER_DB_ERROR",message); return json({error:"Pendaftaran gagal disimpan. Coba lagi sebentar."},500); }
     const token = await sign({sub:id,exp:ts+604800},env.AUTH_SECRET);
     return json({token,user:{id,anonymous:true,blocked:false}});
   }
@@ -204,7 +204,7 @@ async function route(req, env) {
 export default {
   async fetch(req,env) {
     try { return cors(req,await route(req,env)); }
-    catch (e) { return cors(req,json({error:"Terjadi kesalahan server.",detail:env.ENVIRONMENT === "development" ? String(e) : undefined},500)); }
+    catch (e) { const trace=uid(); console.error("SERVER_ERROR",trace,String(e?.stack||e)); return cors(req,json({error:"Server mengalami kendala saat memproses permintaan. Coba lagi.",trace},500)); }
   },
   async scheduled(event,env,ctx) {
     const days = Math.max(30,Number(env.MESSAGE_RETENTION_DAYS || 180));
