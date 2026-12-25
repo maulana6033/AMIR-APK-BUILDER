@@ -176,14 +176,6 @@ async function route(req, env) {
       await env.DB.prepare("INSERT INTO announcements(id,body,created_at) VALUES(?,?,?)").bind(uid(),body,now()).run();
       return json({ok:true});
     }
-    if (path === "/api/admin/settings" && req.method === "POST") {
-      const b = await req.json();
-      if (b.key !== "background_jpg" || typeof b.value !== "string" || !b.value.startsWith("backgrounds/"))
-        return json({error:"Pengaturan tidak valid."},400);
-      await env.DB.prepare("INSERT INTO settings(key,value,updated_at) VALUES(?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated_at=excluded.updated_at")
-        .bind(b.key,b.value,now()).run();
-      return json({ok:true});
-    }
   }
 
   if (path === "/api/announcements" && req.method === "GET") {
@@ -205,25 +197,8 @@ async function route(req, env) {
     return json({online:n?.total || 0});
   }
 
-  if (path === "/api/media" && req.method === "POST") {
-    if (user.blocked) return json({error:"Akun Anda dibatasi oleh admin."},403);
-    const form = await req.formData(), file = form.get("file"), purpose = String(form.get("purpose") || "chat");
-    if (!(file instanceof File)) return json({error:"File tidak ditemukan."},400);
-    const max = Number(env.MAX_UPLOAD_BYTES || 5242880);
-    if (file.size > max) return json({error:"Ukuran file melewati batas 5 MB."},413);
-    const allowed = purpose === "background" ? ["image/jpeg"] : ["image/jpeg","image/png","image/webp","image/gif","audio/webm","audio/ogg","audio/mpeg"];
-    if (!allowed.includes(file.type)) return json({error:"Format file tidak didukung."},415);
-    const isAdminUser = isAdmin(user,env);
-    if (purpose === "background" && !isAdminUser) return json({error:"Hanya admin yang dapat mengganti background."},403);
-    const key = (purpose === "background" ? "backgrounds/" : "uploads/") + uid();
-    await env.MEDIA.put(key,file.stream(),{httpMetadata:{contentType:file.type}});
-    return json({ok:true,key});
-  }
-
-  if (path === "/api/background" && req.method === "GET") {
-    const s = await env.DB.prepare("SELECT value FROM settings WHERE key='background_jpg'").first();
-    return json({key:s?.value || null});
-  }
+  if (path === "/api/media" || path === "/api/background" || path === "/api/admin/settings")
+    return json({error:"Fitur unggah media dan background dinonaktifkan. Layanan ini berjalan tanpa R2."},501);
   return json({error:"Endpoint tidak ditemukan."},404);
 }
 export default {
