@@ -14,7 +14,7 @@ let token=localStorage.getItem("sgc_token"),room="GLOBAL",me=null,holdTimer;
 const rooms=["GLOBAL","ALL SERVER","SERVER 1","SERVER 2","SERVER 3","SERVER 4","SERVER 5"];
 const $=id=>document.getElementById(id);
 function normalizePhone(value){
- let p=String(value||"").trim().replace(/[\\s().-]/g,"");
+ let p=String(value||"").trim().replace(/[\s().-]/g,"");
  if(p.startsWith("00"))p="+"+p.slice(2);
  if(p.startsWith("0"))p="+62"+p.slice(1);
  else if(p.startsWith("8"))p="+62"+p;
