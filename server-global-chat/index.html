@@ -9,7 +9,7 @@
 <nav class="rooms" id="rooms"></nav><div class="panel"><div class="head"><strong id="roomTitle">GLOBAL</strong><span class="muted">Chat publik</span></div><div id="announcement" class="notice hidden"></div><div id="messages" aria-live="polite"></div><div class="send"><input id="text" class="field" placeholder="Tulis pesan..." maxlength="2000"><button class="primary" onclick="send()">Kirim</button></div><p id="status" class="muted"></p></div></section>
 <footer>SERVER GLOBAL CHAT • Emerald Edition</footer></main>
 <script>
-const API=localStorage.getItem("sgc_api")||"https://YOUR-WORKER.workers.dev";
+const API=localStorage.getItem("sgc_api")||"https://server-global-chat-api.amirmaulana603.workers.dev";
 let token=localStorage.getItem("sgc_token"),room="GLOBAL",me=null,holdTimer;
 const rooms=["GLOBAL","ALL SERVER","SERVER 1","SERVER 2","SERVER 3","SERVER 4","SERVER 5"];
 const $=id=>document.getElementById(id);
