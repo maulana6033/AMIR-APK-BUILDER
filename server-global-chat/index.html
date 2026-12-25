@@ -61,7 +61,7 @@ function togglePassword(){
 }
 async function submitAuth(){
  const phone=normalizePhone($("phone").value),password=$("password").value;
- if(!/^\\+?[0-9]{8,18}$/.test(phone)){say("authMsg","Nomor tidak valid. Contoh: 081234567890 atau +6281234567890.");return;}
+ if(!/^\+?[0-9]{8,18}$/.test(phone)){say("authMsg","Nomor tidak valid. Contoh: 081234567890 atau +6281234567890.");return;}
  if(password.length<8||password.length>128){say("authMsg","Kata sandi harus 8–128 karakter.");return;}
  if(authMode==="register"&&password!==$("confirmPassword").value){say("authMsg","Konfirmasi kata sandi belum sama.");return;}
  const button=$("submitAuth");button.disabled=true;
