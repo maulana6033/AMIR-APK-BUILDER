@@ -31,4 +31,10 @@ Create a D1 database and configure its binding in `wrangler.toml`.
 Set `AUTH_SECRET` as a Worker secret (a long random value). Set `ADMIN_PHONES` as a Worker secret containing a JSON array of admin phone numbers, e.g. `["+6281234567890"]`. Do not put secrets in frontend files or commit them.
 
 ## Important
-Phone + password without OTP does not verify that the user owns that phone number. Admin authorization must be enforced by the Worker, never by a hidden button in the browser. This scaffold is not yet a live service until D1, secrets, deployment, and end-to-end tests are completed.
+Phone + password without OTP does not verify that the user owns that phone number. Admin authorization must be enforced by the Worker, never by a hidden button in the browser. ## Deployment progress (25 Dec 2026)
+- D1 database `server-global-chat` created in APAC and schema applied (8 application tables verified).
+- Worker `server-global-chat-api` uploaded with D1 binding and workers.dev subdomain enabled.
+- `AUTH_SECRET` configured as a Worker secret; secret value is not stored in this repository.
+- Frontend API default points to `https://server-global-chat-api.amirmaulana603.workers.dev`.
+- R2 is not configured or used.
+- End-to-end browser/API verification and admin setup are still pending; do not treat the service as fully launched yet.
