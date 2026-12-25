@@ -39,3 +39,5 @@ jobs:
           name: DANI-Catatan-Bebas-APK
           path: output/DANI-Catatan-Bebas.apk
           if-no-files-found: error
+
+# Rebuild after restoring the original DANI HTML.
