@@ -45,6 +45,36 @@ async function testConnection(){
 function say(id,msg){$(id).textContent=msg}
 async function login(){try{const d=await call("/api/login",{method:"POST",body:JSON.stringify({phone:normalizePhone($("phone").value),password:$("password").value})});token=d.token;localStorage.setItem("sgc_token",token);await start()}catch(e){say("authMsg",e.message)}}
 async function register(){try{const d=await call("/api/register",{method:"POST",body:JSON.stringify({phone:normalizePhone($("phone").value),password:$("password").value})});token=d.token;localStorage.setItem("sgc_token",token);await start()}catch(e){say("authMsg",e.message)}}
+function setAuthMode(mode){
+ authMode=mode;
+ $("confirmWrap").classList.toggle("hidden",mode!=="register");
+ $("loginTab").classList.toggle("primary",mode==="login");
+ $("registerTab").classList.toggle("primary",mode==="register");
+ $("submitAuth").textContent=mode==="login"?"Masuk ke Chat":"Daftar dan Masuk";
+ $("password").autocomplete=mode==="login"?"current-password":"new-password";
+ $("authMsg").textContent=mode==="login"?"Masukkan nomor dan kata sandi akun.":"Buat akun baru. Kata sandi minimal 8 karakter.";
+}
+function togglePassword(){
+ const next=$("password").type==="password"?"text":"password";
+ $("password").type=next;
+ if($("confirmPassword"))$("confirmPassword").type=next;
+}
+async function submitAuth(){
+ const phone=normalizePhone($("phone").value),password=$("password").value;
+ if(!/^\\+?[0-9]{8,18}$/.test(phone)){say("authMsg","Nomor tidak valid. Contoh: 081234567890 atau +6281234567890.");return;}
+ if(password.length<8||password.length>128){say("authMsg","Kata sandi harus 8–128 karakter.");return;}
+ if(authMode==="register"&&password!==$("confirmPassword").value){say("authMsg","Konfirmasi kata sandi belum sama.");return;}
+ const button=$("submitAuth");button.disabled=true;
+ say("authMsg",authMode==="login"?"Sedang masuk...":"Sedang membuat akun...");
+ try{
+  const path=authMode==="login"?"/api/login":"/api/register";
+  const d=await call(path,{method:"POST",body:JSON.stringify({phone,password})});
+  if(!d.token)throw Error("Server tidak mengirim token sesi.");
+  token=d.token;localStorage.setItem("sgc_token",token);
+  await start();
+ }catch(e){say("authMsg",e.message||"Tidak dapat masuk. Coba lagi.");}
+ finally{button.disabled=false;}
+}
 async function start(){try{const d=await call("/api/me");me=d.user;$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("blocked").classList.toggle("hidden",!me.blocked);renderRooms();await load();await heartbeat();await presence();await announcements();if(poller)clearInterval(poller);poller=setInterval(()=>{load().catch(()=>{});heartbeat().catch(()=>{});presence().catch(()=>{})},6000)}catch(e){logout();say("authMsg",e.message)}}
 function renderRooms(){$("rooms").innerHTML="";rooms.forEach(r=>{const b=document.createElement("button");b.textContent=r;b.className=r===room?"active":"";b.onclick=()=>{room=r;renderRooms();load()};$("rooms").append(b)})}
 async function load(){const d=await call("/api/messages?room="+encodeURIComponent(room));$("roomTitle").textContent=room;$("messages").innerHTML="";d.messages.forEach(m=>{const el=document.createElement("div");el.className="msg";const meta=document.createElement("small");meta.textContent=(m.room==="GLOBAL"?"GLOBAL":m.room)+" • "+new Date(m.created_at*1000).toLocaleString("id-ID")+(m.edited_at?" • diedit":"");const body=document.createElement("div");body.textContent=m.body||("["+m.kind+"]");el.append(meta,body);$("messages").append(el)});$("messages").scrollTop=$("messages").scrollHeight}
