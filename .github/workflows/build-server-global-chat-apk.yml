@@ -1,0 +1,36 @@
+name: Build SERVER GLOBAL CHAT APK
+on:
+  push:
+    paths:
+      - 'server-global-chat/**'
+      - '.github/workflows/build-server-global-chat-apk.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Prepare web app asset
+        run: |
+          mkdir -p server-global-chat/android/app/src/main/assets
+          cp server-global-chat/index.html server-global-chat/android/app/src/main/assets/index.html
+      - name: Build APK
+        working-directory: server-global-chat/android
+        run: gradle --no-daemon assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SERVER-GLOBAL-CHAT-APK
+          path: server-global-chat/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
