@@ -76,7 +76,7 @@ async function route(req, env) {
       await env.DB.prepare("INSERT INTO users(id,phone,password_hash,password_salt,created_at,last_active) VALUES(?,?,?,?,?,?)")
         .bind(id,phone,hash,salt,ts,ts).run();
     } catch (e) { const message=String(e?.message||e); if (/unique|constraint|users\.phone/i.test(message)) return json({error:"Nomor telepon sudah terdaftar."},409); console.error("REGISTER_DB_ERROR",message); return json({error:"Pendaftaran gagal disimpan. Coba lagi sebentar."},500); }
-    const token = await sign({sub:id,exp:ts+604800},env.AUTH_SECRET);
+    const token = await sign({sub:id,exp:ts+2592000},env.AUTH_SECRET);
     return json({token,user:{id,anonymous:true,blocked:false}});
   }
 
@@ -87,7 +87,7 @@ async function route(req, env) {
       return json({error:"Nomor telepon atau kata sandi salah."},401);
     const ts = now();
     await env.DB.prepare("UPDATE users SET last_active=? WHERE id=?").bind(ts,u.id).run();
-    const token = await sign({sub:u.id,exp:ts+604800},env.AUTH_SECRET);
+    const token = await sign({sub:u.id,exp:ts+2592000},env.AUTH_SECRET);
     return json({token,user:{id:u.id,anonymous:true,blocked:!!u.blocked,blockReason:u.block_reason}});
   }
 
