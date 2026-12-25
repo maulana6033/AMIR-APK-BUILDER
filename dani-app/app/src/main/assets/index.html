@@ -1,33 +1,319 @@
-<!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#092337"><title>DANI — Catatan Bebas Dani</title>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catatan</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:18px 14px 100px;font-family:system-ui,Segoe UI,sans-serif;color:#183447;background:radial-gradient(circle at 10% 0%,#dff7ff,transparent 42%),linear-gradient(145deg,#eefaff,#d6e8f5)}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px auto 18px;max-width:760px}.brand{display:flex;align-items:center;gap:12px}.logo{width:52px;height:52px;border-radius:17px;display:grid;place-items:center;color:white;font-size:27px;font-weight:900;background:linear-gradient(145deg,#29c6c9,#125a8c);box-shadow:0 8px 20px #17678b55}.brand h1{margin:0;font-size:23px;letter-spacing:1px}.brand small{color:#52758a}.count{border-radius:99px;padding:8px 12px;background:#ffffffb8;font-weight:700;font-size:13px}.panel{max-width:760px;margin:12px auto;padding:18px;border:1px solid #ffffffd9;border-radius:23px;background:#ffffffb8;box-shadow:0 12px 32px #18435b16;backdrop-filter:blur(12px)}h2{font-size:18px;margin:0 0 14px}label{font-size:13px;font-weight:700;color:#426579}input,textarea,select{width:100%;padding:13px;margin:6px 0 12px;border:1px solid #c5dce8;border-radius:13px;background:#f9fdff;color:#183447;font:inherit;outline:none}textarea{min-height:110px;resize:vertical}button{border:0;border-radius:13px;padding:12px 15px;background:linear-gradient(135deg,#18b9bd,#12628f);color:white;font-weight:750;font-size:14px;box-shadow:0 5px 12px #12628f28;margin:4px 3px 4px 0}button.secondary{background:#e4f1f7;color:#24536b;box-shadow:none}button.danger{background:#ffe7e7;color:#a23d3d;box-shadow:none}button.gold{background:linear-gradient(135deg,#ffdb82,#f3a83d);color:#593b0d}.tabs{display:flex;gap:8px;max-width:760px;margin:auto}.tabs button{flex:1}.tabs button.active{outline:3px solid #79d5dc}.page{display:none}.page.active{display:block}.note{padding:16px;margin:12px 0;border-radius:17px;background:#fff;border:1px solid #d8e8ef;box-shadow:0 6px 16px #1b526b12}.note.important{border:2px solid #eea33f}.note h3{margin:7px 0;color:#173e55}.meta{font-size:12px;color:#678396}.note p{white-space:pre-wrap;line-height:1.5}.actions{display:flex;flex-wrap:wrap;gap:5px}.actions button{font-size:12px;padding:9px 11px}.done{text-decoration:line-through;opacity:.55}.preview{max-width:100%;border-radius:12px;margin:8px 0}.empty{text-align:center;color:#6a8798;padding:28px 10px}.toolbar{display:flex;gap:8px}.toolbar>*{flex:1}.lock{position:fixed;inset:0;background:linear-gradient(145deg,#08283d,#12577b);z-index:10;display:grid;place-items:center;padding:25px}.lockbox{width:min(420px,100%);padding:28px;border-radius:26px;background:#f4fbff;text-align:center;box-shadow:0 20px 60px #001b2a66}.lockbox .logo{margin:0 auto 15px;width:68px;height:68px;font-size:35px}.lockbox h1{margin:0}.lockbox p{color:#58798b}.hide{display:none!important}.foot{text-align:center;color:#69889a;font-size:11px;margin:18px}
-body.dark{background:linear-gradient(145deg,#071b2a,#102e42);color:#e4f4fb}body.dark .panel,body.dark .count{background:#16364bcc;color:#e4f4fb;border-color:#31556a}body.dark input,body.dark textarea,body.dark select{background:#0e293b;color:#effaff;border-color:#42677b}body.dark .note{background:#18384d;color:#e4f4fb;border-color:#42677b}body.dark .note h3{color:#e4f4fb}body.dark .meta,body.dark label{color:#a9c8d8}body.dark .brand small{color:#a9c8d8}body.dark .empty{color:#b2cedd}
-</style></head><body>
-<div id="lock" class="lock"><div class="lockbox"><div class="logo">D</div><h1>DANI</h1><p>Catatan Bebas Dani · ruang catatan pribadimu</p><input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="Buat PIN 4–8 angka" style="text-align:center;letter-spacing:8px;font-size:22px"><button style="width:100%" onclick="unlock()">BUKA CATATAN</button><small id="lockmsg">Buat PIN pertama kali untuk mengunci catatan.</small></div></div>
-<header><div class="brand"><div class="logo">D</div><div><h1>DANI</h1><small>Catatan Bebas Dani</small></div></div><div class="count" id="summary">0 catatan</div></header>
-<nav class="tabs"><button class="active" id="tab-write" onclick="showPage('write')">✍️ Tulis</button><button id="tab-list" onclick="showPage('list')">📚 Catatan</button><button id="tab-settings" onclick="showPage('settings')">⚙️ Atur</button></nav>
-<section class="page active" id="page-write"><div class="panel"><h2 id="formtitle">✏️ Catatan Baru</h2><label>Tanggal</label><input type="date" id="date"><label>Tenggat / pengingat</label><input type="date" id="deadline"><label>Jenis catatan</label><select id="kind"><option>Catatan Harian</option><option>PR</option><option>Tugas Sekolah</option><option>Pengingat</option><option>Ulangan</option><option>Rahasia</option><option>Lainnya</option></select><label>Judul</label><input id="title" placeholder="Tulis judul catatan"><label>Isi catatan</label><textarea id="body" placeholder="Tulis apa saja di sini..."></textarea><label>Tambah foto (opsional)</label><input id="photo" type="file" accept="image/*"><img id="preview" class="preview hide"><div class="toolbar"><button class="secondary" onclick="clearForm()">Bersihkan</button><button onclick="saveNote()">💾 Simpan Catatan</button></div></div></section>
-<section class="page" id="page-list"><div class="panel"><h2>📖 Catatan Saya</h2><input id="search" placeholder="Cari catatan..." oninput="render()"><select id="filter" onchange="render()"><option value="">Semua jenis</option><option>Catatan Harian</option><option>PR</option><option>Tugas Sekolah</option><option>Pengingat</option><option>Ulangan</option><option>Rahasia</option><option>Lainnya</option></select><div id="notes"></div></div></section>
-<section class="page" id="page-settings"><div class="panel"><h2>⚙️ Pengaturan</h2><button onclick="document.body.classList.toggle('dark')">🌙 Mode Gelap / Terang</button><button class="secondary" onclick="changePin()">🔑 Ganti PIN</button><button class="secondary" onclick="exportData()">⬇️ Cadangkan Catatan</button><label>Pulihkan cadangan</label><input type="file" accept="application/json" onchange="importData(event)"><button class="danger" onclick="lockNow()">🔒 Kunci Sekarang</button><p class="meta">Catatan disimpan di perangkat ini. Buat cadangan secara berkala agar data tidak hilang saat aplikasi dihapus.</p></div></section>
-<div class="foot">DANI · Catatan Bebas Dani · Versi 1.0</div>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Comic Sans MS','Segoe UI',Arial;color:#333;padding-bottom:95px;min-height:100vh}
+#latar{position:fixed;inset:0;z-index:-2;background:#fdf6e3;
+ background-image:linear-gradient(#e8dcc0 1px,transparent 1px);background-size:100% 32px}
+#latar.laut{background:radial-gradient(circle at 15% 20%,rgba(255,255,255,.55) 0 18px,transparent 19px),
+ radial-gradient(circle at 82% 14%,rgba(255,255,255,.45) 0 12px,transparent 13px),
+ radial-gradient(circle at 68% 45%,rgba(255,255,255,.35) 0 22px,transparent 23px),
+ radial-gradient(ellipse at 50% -10%,#fff9c4 0%,transparent 45%),
+ linear-gradient(180deg,#b3e5fc,#4fc3f7 25%,#039be5 55%,#01579b)}
+#latar.angkasa{background:radial-gradient(circle at 80% 12%,#fffde7 0 26px,transparent 27px),
+ radial-gradient(circle at 15% 25%,white 0 3px,transparent 4px),
+ radial-gradient(circle at 45% 15%,white 0 2px,transparent 3px),
+ radial-gradient(circle at 65% 40%,white 0 3px,transparent 4px),
+ radial-gradient(circle at 25% 60%,white 0 2px,transparent 3px),
+ radial-gradient(circle at 88% 70%,white 0 3px,transparent 4px),
+ linear-gradient(180deg,#0b0033,#1a1a4e 45%,#311b92 80%,#4a148c)}
+#latar.hutan{background:radial-gradient(ellipse at 50% -10%,#fff9c4 0%,transparent 40%),
+ linear-gradient(180deg,#c8e6c9,#81c784 30%,#43a047 65%,#1b5e20)}
+#latar.sunset{background:radial-gradient(circle at 50% 72%,#ffecb3 0 55px,transparent 56px),
+ linear-gradient(180deg,#311b92,#7b1fa2 30%,#e91e63 58%,#ff9800 85%,#ffc107)}
+#latar.pink{background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.7) 0 22px,transparent 23px),
+ radial-gradient(circle at 85% 35%,rgba(255,255,255,.6) 0 16px,transparent 17px),
+ linear-gradient(180deg,#fce4ec,#f8bbd0 45%,#f48fb1 80%,#ec407a)}
+#latar.hitam{background:linear-gradient(180deg,#212121,#000)}
+#latar.foto{background-size:cover;background-position:center}
+body.gelap{color:#eee}
+body.gelap .panel{background:rgba(35,35,63,.10);color:#eee}
+body.gelap input,body.gelap textarea,body.gelap select{background:rgba(46,46,82,.35);color:white;border-color:rgba(255,255,255,.5)}
+body.lihatBg .atas,body.lihatBg .halamanWeb,body.lihatBg #dock{display:none!important}
+#btnBalik{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:26px;z-index:60;width:auto;padding:14px 26px}
+body.lihatBg #btnBalik{display:block}
+.atas{display:flex;justify-content:space-between;align-items:center;padding:20px 26px 8px}
+.atas h1{margin:0;font-size:32px;transform:rotate(-2deg)}
+.atas h1 span{background:rgba(255,213,79,.92);padding:2px 12px;border:3px solid #333;border-radius:6px;box-shadow:4px 4px 0 #333}
+#ringkas{font-weight:bold;background:rgba(255,255,255,.02);border:3px solid rgba(51,51,51,.55);border-radius:50px;padding:6px 14px;box-shadow:3px 3px 0 rgba(0,0,0,.25);font-size:14px}
+.panel{background:rgba(255,255,255,.02);backdrop-filter:blur(2px);margin:18px 30px;padding:18px;border:3px solid rgba(51,51,51,.55);border-radius:18px;box-shadow:6px 6px 0 rgba(0,0,0,.25)}
+.halamanWeb{display:none}.halamanWeb.aktif{display:block}
+input,textarea,select{width:100%;padding:13px;margin:6px 0;border:3px solid rgba(51,51,51,.7);border-radius:12px;font-size:16px;background:rgba(255,255,255,.10);outline:none;font-family:inherit}
+button{background:rgba(255,213,79,.95);color:#333;border:3px solid #333;padding:14px;border-radius:12px;font-size:16px;font-weight:bold;width:100%;margin:6px 0;box-shadow:4px 4px 0 rgba(0,0,0,.8);font-family:inherit}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #333}
+.baris{display:flex;gap:10px}.baris button{flex:1}
+.kecil{width:auto;padding:8px 13px;font-size:14px;box-shadow:3px 3px 0 #333}
+.merah{background:rgba(239,154,154,.95)}.hijau{background:rgba(165,214,167,.95)}.biru{background:rgba(144,202,249,.95)}
+.ungu{background:rgba(206,147,216,.95)}.pink{background:rgba(244,143,177,.95)}.oranye{background:rgba(255,204,128,.95)}.toska{background:rgba(128,203,196,.95)}
+.bgPilihan{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.bgPilihan button{height:70px;font-size:17px;color:white;text-shadow:1px 1px 3px black}
+.note{padding:16px;margin:16px 2px;border:3px solid #333;border-radius:4px 4px 28px 4px;box-shadow:5px 6px 0 rgba(0,0,0,.65);position:relative;color:#333;opacity:.96}
+.note:nth-child(4n+1){background:rgba(255,249,196,.94);transform:rotate(-1.2deg)}
+.note:nth-child(4n+2){background:rgba(200,230,201,.94);transform:rotate(1deg)}
+.note:nth-child(4n+3){background:rgba(187,222,251,.94);transform:rotate(-.7deg)}
+.note:nth-child(4n+4){background:rgba(248,187,208,.94);transform:rotate(1.3deg)}
+.note::before{content:'📌';position:absolute;top:-14px;left:45%;font-size:24px}
+.penting{outline:4px dashed #e53935;outline-offset:3px}
+.tanggal{font-weight:bold;font-size:14px;opacity:.75}
+.selesai{text-decoration:line-through;opacity:.55}
+.kepala{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.panah{font-size:24px;font-weight:bold}
+.terlipat .isiNote{display:none}.terlipat .panah{transform:rotate(-90deg)}
+.foto{width:100%;border:3px solid #333;border-radius:10px;margin:8px 0}
+#pratinjau{width:100%;border:3px solid #333;border-radius:10px;display:none;margin:8px 0}
+#filterBox{display:none}
+.filterBar{display:flex;gap:8px;overflow-x:auto;padding:8px 2px}
+.filterBar button{width:auto;flex:0 0 auto;padding:9px 14px;font-size:14px;background:rgba(255,255,255,.85);box-shadow:3px 3px 0 #333}
+.filterBar button.aktif{background:#333;color:#ffd54f}
+#halaman{text-align:center;font-weight:bold;font-size:18px;margin:10px 0}
+.bukuNote{min-height:340px;background:rgba(255,254,245,.96)!important;transform:none!important;border-radius:6px 24px 24px 6px;border-left:16px solid #8d6e63}
+#dock{position:fixed;left:26px;right:26px;bottom:12px;background:rgba(51,51,51,.92);border-radius:22px;display:flex;padding:8px;gap:8px;z-index:50;box-shadow:0 10px 25px rgba(0,0,0,.4)}
+#dock button{flex:1;background:transparent;color:#bbb;border:0;box-shadow:none;margin:0;padding:10px 2px;font-size:15px;border-radius:16px}
+#dock button.aktif{background:#ffd54f;color:#333;transform:translateY(-6px)}
+#kunci{position:fixed;inset:0;background:#fdf6e3;background-image:linear-gradient(#e8dcc0 1px,transparent 1px);background-size:100% 32px;color:#333;text-align:center;padding:70px 30px;z-index:99}
+#kunci h1{font-size:44px;transform:rotate(-2deg)}
+#kunci h1 span{background:#ffd54f;padding:2px 16px;border:3px solid #333;border-radius:8px;box-shadow:5px 5px 0 #333}
+#kunci input{text-align:center;font-size:30px;letter-spacing:10px;background:rgba(255,255,255,.85)}
+#besar{position:fixed;inset:0;background:black;display:none;z-index:100;text-align:center}
+#besar img{max-width:100%;max-height:90%;margin-top:20px}
+label{font-weight:bold;font-size:14px;text-shadow:0 1px 2px rgba(255,255,255,.7)}
+</style>
+</head>
+<body>
+<div id="latar"></div>
+<button id="btnBalik" onclick="document.body.classList.remove('lihatBg')">👁️ Balik ke Catatan</button>
+<div id="kunci"><div style="font-size:70px">🔒</div><h1><span>CATATAN</span></h1><p id="pesanKunci"></p>
+<input type="password" inputmode="numeric" id="pin" placeholder="••••" maxlength="8">
+<button onclick="buka()">🔓 BUKA</button></div>
+<div id="besar" onclick="this.style.display='none'"><img id="fotoBesar"><p style="color:white">Pencet di mana aja buat tutup</p></div>
+
+<div class="atas"><h1><span>📒 CATATAN</span></h1><div id="ringkas"></div></div>
+
+<div class="halamanWeb aktif" id="web-tulis">
+<div class="panel">
+<h3>✏️ Lembaran Baru</h3>
+<label>Tanggal tugas</label><input type="date" id="tanggal">
+<label>Dikumpulin tanggal</label><input type="date" id="deadline">
+<select id="jenis"><option>PR</option><option>Tugas Sekolah</option><option>Catatan Harian</option><option>Pengingat</option><option>Ulangan</option><option>Rahasia</option><option>Lainnya</option></select>
+<select id="penting"><option value="">⭐ Biasa</option><option value="1">🔥 PENTING BANGET</option></select>
+<input id="judul" placeholder="Judul, contoh: PR Matematika">
+<textarea id="isi" rows="4" placeholder="Tulis tugasnya..."></textarea>
+<label>📸 Tambah Foto</label>
+<input type="file" id="fileFoto" accept="image/*" onchange="pilihFoto(event)">
+<img id="pratinjau">
+<div id="filterBox"><label>🎨 Pilih Filter, geser ke samping:</label>
+<div class="filterBar" id="filterBar"></div></div>
+<button class="pink" id="btnHapusFoto" style="display:none" onclick="hapusFotoPilihan()">❌ Batalin Foto Ini</button>
+<button class="toska" onclick="simpan()">💾 SIMPAN LEMBARAN</button>
+</div>
+</div>
+
+<div class="halamanWeb" id="web-lembaran">
+<div class="panel" id="kotakDaftar">
+<h3>📚 Lembaran Saya</h3>
+<input id="cari" placeholder="🔎 Cari catatan..." oninput="hal=0;tampil()">
+<select id="saring" onchange="hal=0;tampil()">
+<option value="">Semua jenis</option><option>PR</option><option>Tugas Sekolah</option>
+<option>Catatan Harian</option><option>Pengingat</option><option>Ulangan</option><option>Rahasia</option><option>Lainnya</option>
+</select>
+<div class="baris">
+<button class="oranye" onclick="lipatSemua(true)">📕 Lipat Semua</button>
+<button class="hijau" onclick="lipatSemua(false)">📖 Buka Semua</button>
+</div>
+<button class="ungu" id="btnMode" onclick="gantiMode()">📚 Mode Buku: Geser Kanan Kiri</button>
+<div id="halaman"></div>
+<div id="daftar"></div>
+<div class="baris" id="navBuku" style="display:none">
+<button class="biru" onclick="geserHalaman(1)">⬅️ Sebelumnya</button>
+<button class="biru" onclick="geserHalaman(-1)">Berikutnya ➡️</button>
+</div>
+<button class="hijau" onclick="hapusSelesai()">🧹 Hapus Yang Sudah Selesai</button>
+</div>
+</div>
+
+<div class="halamanWeb" id="web-atur">
+<div class="panel">
+<h3>🖼️ Ganti Background</h3>
+<button class="biru" onclick="document.body.classList.add('lihatBg')">👁️ Lihat Background Full Layar</button>
+<div class="bgPilihan">
+<button style="background:linear-gradient(180deg,#fdf6e3,#e8dcc0);color:#333;text-shadow:none" onclick="gantiBg('kertas')">📄 Kertas</button>
+<button style="background:linear-gradient(180deg,#4fc3f7,#01579b)" onclick="gantiBg('laut')">🌊 Laut</button>
+<button style="background:linear-gradient(180deg,#1a1a4e,#4a148c)" onclick="gantiBg('angkasa')">🚀 Angkasa</button>
+<button style="background:linear-gradient(180deg,#81c784,#1b5e20)" onclick="gantiBg('hutan')">🌳 Hutan</button>
+<button style="background:linear-gradient(180deg,#7b1fa2,#ff9800)" onclick="gantiBg('sunset')">🌅 Sunset</button>
+<button style="background:linear-gradient(180deg,#f8bbd0,#ec407a)" onclick="gantiBg('pink')">🌸 Pink</button>
+<button style="background:linear-gradient(180deg,#424242,#000)" onclick="gantiBg('hitam')">🖤 Hitam</button>
+<button class="oranye" style="color:#333;text-shadow:none" onclick="resetBg()">↩️ Seperti Semula</button>
+</div>
+<label>📸 Atau pake foto sendiri:</label>
+<input type="file" accept="image/*" onchange="bgFoto(event)">
+</div>
+<div class="panel">
+<h3>⚙️ Pengaturan</h3>
+<button class="ungu" onclick="kunciLagi()">🔒 Kunci Sekarang</button>
+<button class="biru" onclick="document.body.classList.toggle('gelap')">🌙 Mode Gelap / Terang</button>
+<button class="oranye" onclick="gantiPin()">🔑 Ganti PIN</button>
+<p>🔐 Catatan cuma kesimpen di HP ini.</p>
+<p>⏰ Gak dipencet 1 menit, kekunci sendiri.</p>
+</div>
+</div>
+
+<div id="dock">
+<button class="aktif" id="dock-tulis" onclick="pindah('tulis')">✏️<br>Tulis</button>
+<button id="dock-lembaran" onclick="pindah('lembaran')">📚<br>Lembaran</button>
+<button id="dock-atur" onclick="pindah('atur')">⚙️<br>Atur</button>
+</div>
+
 <script>
-const $=id=>document.getElementById(id);let notes=JSON.parse(localStorage.getItem('daniNotes')||'[]'),editing=null,photoData='',pinHash=localStorage.getItem('daniPin')||'';let today=new Date().toISOString().slice(0,10);$('date').value=today;$('deadline').value=today;
-function hash(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return String(h>>>0)}
-function unlock(){let p=$('pin').value;if(p.length<4||!/^[0-9]+$/.test(p)){ $('lockmsg').textContent='PIN harus 4–8 angka.';return}if(!pinHash){pinHash=hash(p);localStorage.setItem('daniPin',pinHash)}else if(hash(p)!==pinHash){$('lockmsg').textContent='PIN salah. Coba lagi.';return}$('pin').value='';$('lock').classList.add('hide')}
-function lockNow(){$('lock').classList.remove('hide');$('pin').value='';$('lockmsg').textContent='Masukkan PIN untuk membuka catatan.'}
-function changePin(){let old=prompt('Masukkan PIN lama');if(!old||hash(old)!==pinHash){alert('PIN lama salah');return}let n=prompt('PIN baru (4–8 angka)');if(n&&/^[0-9]{4,8}$/.test(n)){pinHash=hash(n);localStorage.setItem('daniPin',pinHash);alert('PIN berhasil diganti')}}
-function showPage(n){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$('page-'+n).classList.add('active');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));$('tab-'+n).classList.add('active');if(n==='list')render();window.scrollTo(0,0)}
-$('photo').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{photoData=r.result;$('preview').src=photoData;$('preview').classList.remove('hide')};r.readAsDataURL(f)});
-function clearForm(){editing=null;photoData='';$('title').value='';$('body').value='';$('photo').value='';$('preview').classList.add('hide');$('formtitle').textContent='✏️ Catatan Baru'}
-function saveNote(){let title=$('title').value.trim();if(!title){alert('Judul catatan wajib diisi');return}let old=editing===null?{}:notes.find(x=>x.id===editing)||{};let n={id:editing||Date.now(),date:$('date').value,deadline:$('deadline').value,kind:$('kind').value,title,body:$('body').value,photo:photoData||old.photo||'',done:old.done||false,pin:old.pin||false};if(editing===null)notes.unshift(n);else notes=notes.map(x=>x.id===editing?n:x);persist();clearForm();showPage('list')}
-function persist(){localStorage.setItem('daniNotes',JSON.stringify(notes));$('summary').textContent=notes.length+' catatan'}
-function render(){let q=$('search').value.toLowerCase(),f=$('filter').value;let arr=notes.filter(n=>(!f||n.kind===f)&&(!q||(n.title+' '+n.body).toLowerCase().includes(q))).sort((a,b)=>Number(b.pin)-Number(a.pin)||b.id-a.id);$('notes').innerHTML=arr.length?arr.map(n=>'<article class="note '+(n.pin?'important':'')+'"><div class="meta">'+esc(n.date)+' · '+esc(n.kind)+(n.deadline?' · Tenggat '+esc(n.deadline):'')+'</div><h3 class="'+(n.done?'done':'')+'">'+(n.pin?'⭐ ':'')+esc(n.title)+'</h3><p class="'+(n.done?'done':'')+'">'+esc(n.body)+'</p>'+(n.photo?'<img class="preview" src="'+n.photo+'">':'')+'<div class="actions"><button class="secondary" onclick="toggleDone('+n.id+')">'+(n.done?'Batalkan selesai':'✓ Selesai')+'</button><button class="gold" onclick="togglePin('+n.id+')">'+(n.pin?'Lepas sematan':'⭐ Sematkan')+'</button><button class="secondary" onclick="editNote('+n.id+')">✏️ Edit</button><button class="danger" onclick="deleteNote('+n.id+')">🗑️ Hapus</button></div></article>').join(''):'<div class="empty">Belum ada catatan. Mulai tulis catatan pertamamu!</div>'}
-function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function toggleDone(id){notes=notes.map(n=>n.id===id?{...n,done:!n.done}:n);persist();render()}function togglePin(id){notes=notes.map(n=>n.id===id?{...n,pin:!n.pin}:n);persist();render()}
-function editNote(id){let n=notes.find(x=>x.id===id);if(!n)return;editing=id;$('date').value=n.date;$('deadline').value=n.deadline;$('kind').value=n.kind;$('title').value=n.title;$('body').value=n.body;photoData=n.photo||'';if(photoData){$('preview').src=photoData;$('preview').classList.remove('hide')}else $('preview').classList.add('hide');$('formtitle').textContent='✏️ Edit Catatan';showPage('write')}
-function deleteNote(id){if(confirm('Hapus catatan ini?')){notes=notes.filter(n=>n.id!==id);persist();render()}}
-function exportData(){let b=new Blob([JSON.stringify(notes,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='cadangan-catatan-dani.json';a.click();URL.revokeObjectURL(a.href)}
-function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x))throw 0;if(confirm('Ganti catatan saat ini dengan cadangan?')){notes=x;persist();render();alert('Cadangan dipulihkan')}}catch(_){alert('File cadangan tidak valid')}};r.readAsText(f)}
-persist();render();
-</script></body></html>
+let data=JSON.parse(localStorage.getItem('catatanAmir')||'[]');
+let editKe=-1,fotoSekarang='',filterSekarang='none',hariIni=new Date().toISOString().slice(0,10);
+let modeBuku=false,hal=0;
+document.getElementById('tanggal').value=hariIni;
+document.getElementById('deadline').value=hariIni;
+function terapkanBg(){
+ let bg=localStorage.getItem('bgCatatan')||'kertas';
+ let latar=document.getElementById('latar');
+ latar.className='';latar.style.backgroundImage='';
+ if(bg.slice(0,5)=='data'+':'){
+  latar.className='foto';
+  latar.style.backgroundImage='url('+bg+')';
+ }
+ else if(bg!='kertas')latar.className=bg;
+}
+function gantiBg(nama){localStorage.setItem('bgCatatan',nama);terapkanBg()}
+function resetBg(){localStorage.removeItem('bgCatatan');terapkanBg();alert('Background balik seperti semula 📄')}
+function bgFoto(e){let file=e.target.files[0];if(!file)return;let img=new Image();
+ img.onload=function(){let c=document.createElement('canvas');
+  let skala=Math.min(1,900/img.width);c.width=img.width*skala;c.height=img.height*skala;
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  try{localStorage.setItem('bgCatatan',c.toDataURL('image/jpeg',0.75));terapkanBg();alert('Background foto lu kepasang! 📸')}
+  catch(err){alert('Fotonya kegedean, coba foto lain')}};
+ img.src=URL.createObjectURL(file);}
+terapkanBg();
+function pindah(nama){
+ document.querySelectorAll('.halamanWeb').forEach(x=>x.classList.remove('aktif'));
+ document.getElementById('web-'+nama).classList.add('aktif');
+ document.querySelectorAll('#dock button').forEach(x=>x.classList.remove('aktif'));
+ document.getElementById('dock-'+nama).classList.add('aktif');window.scrollTo(0,0);}
+const FILTER=[['✨ Normal','none'],['☀️ Cerah','brightness(1.25) saturate(1.4)'],
+['🖤 Hitam Putih','grayscale(1) contrast(1.1)'],['📻 Vintage','sepia(.7) contrast(1.05) brightness(1.05)'],
+['🔥 Hangat','sepia(.35) saturate(1.6) hue-rotate(-12deg)'],['❄️ Dingin','saturate(1.2) hue-rotate(18deg) brightness(1.08)'],
+['🌈 Neon','saturate(2.4) contrast(1.25) hue-rotate(25deg)'],['🌸 Pink','sepia(.25) hue-rotate(-35deg) saturate(1.7) brightness(1.12)'],
+['🍫 Coklat','sepia(.9) brightness(.92) contrast(1.1)'],['🌊 Biru Laut','hue-rotate(35deg) saturate(1.5) brightness(1.05)'],
+['👽 Alien','hue-rotate(95deg) saturate(1.8)'],['🔮 Ungu','hue-rotate(-55deg) saturate(1.6)'],
+['💥 Tajam','contrast(1.45) saturate(1.3)'],['🌫️ Lembut','brightness(1.15) contrast(.85) saturate(.8)'],
+['🕶️ Gelap Keren','brightness(.78) contrast(1.3) saturate(1.2)']];
+let fb=document.getElementById('filterBar');
+FILTER.forEach(function(item,idx){let b=document.createElement('button');b.innerText=item[0];
+ if(idx==0)b.className='aktif';
+ b.onclick=function(){filterSekarang=item[1];document.getElementById('pratinjau').style.filter=item[1];
+  Array.from(fb.children).forEach(function(x){x.classList.remove('aktif')});b.classList.add('aktif');};
+ fb.appendChild(b);});
+function acak(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return ''+h}
+document.getElementById('pesanKunci').innerText=localStorage.getItem('pinAmir')?
+ 'Masukin PIN buat buka catatan':'Bikin PIN baru dulu, 4-8 angka. Inget baik-baik ya!';
+function buka(){let pin=document.getElementById('pin').value;
+ if(pin.length<4){alert('PIN minimal 4 angka');return}
+ let t=localStorage.getItem('pinAmir');
+ if(!t){localStorage.setItem('pinAmir',acak(pin));alert('PIN kesimpen!')}
+ else if(acak(pin)!=t){alert('PIN salah! ❌');return}
+ document.getElementById('pin').value='';document.getElementById('kunci').style.display='none';}
+function kunciLagi(){document.getElementById('kunci').style.display='block'}
+function gantiPin(){let lama=prompt('PIN lama:');if(!lama)return;
+ if(acak(lama)!=localStorage.getItem('pinAmir')){alert('PIN lama salah');return}
+ let baru=prompt('PIN baru, 4-8 angka:');
+ if(baru&&baru.length>=4){localStorage.setItem('pinAmir',acak(baru));alert('PIN keganti!')}}
+let timer;function resetTimer(){clearTimeout(timer);timer=setTimeout(kunciLagi,60000)}
+document.addEventListener('click',resetTimer);document.addEventListener('input',resetTimer);resetTimer();
+function pilihFoto(e){let file=e.target.files[0];if(!file)return;let img=new Image();
+ img.onload=function(){let c=document.createElement('canvas');let skala=Math.min(1,800/img.width);
+  c.width=img.width*skala;c.height=img.height*skala;
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  fotoSekarang=c.toDataURL('image/jpeg',0.7);
+  let p=document.getElementById('pratinjau');p.src=fotoSekarang;p.style.display='block';p.style.filter=filterSekarang;
+  document.getElementById('filterBox').style.display='block';
+  document.getElementById('btnHapusFoto').style.display='block';};
+ img.src=URL.createObjectURL(file);}
+function hapusFotoPilihan(){fotoSekarang='';filterSekarang='none';
+ document.getElementById('pratinjau').style.display='none';
+ document.getElementById('filterBox').style.display='none';
+ document.getElementById('btnHapusFoto').style.display='none';
+ document.getElementById('fileFoto').value='';
+ Array.from(fb.children).forEach(function(x,i){x.classList.toggle('aktif',i==0)});}
+function lihatBesar(el){let b=document.getElementById('fotoBesar');b.src=el.src;b.style.filter=el.style.filter;
+ document.getElementById('besar').style.display='block'}
+function lipat(i){data[i].lipat=!data[i].lipat;tampil()}
+function lipatSemua(ya){data.forEach(function(d){d.lipat=ya});tampil()}
+function gantiMode(){modeBuku=!modeBuku;hal=0;
+ document.getElementById('btnMode').innerText=modeBuku?'📋 Mode Daftar Biasa':'📚 Mode Buku: Geser Kanan Kiri';
+ document.getElementById('navBuku').style.display=modeBuku?'flex':'none';tampil()}
+function daftarTampil(){
+ let cari=document.getElementById('cari').value.toLowerCase();
+ let saring=document.getElementById('saring').value;
+ return data.slice().sort(function(a,b){return (b.pin||0)-(a.pin||0)}).filter(function(d){
+  return (!saring||d.jenis==saring)&&(!cari||(d.judul+d.isi).toLowerCase().indexOf(cari)>=0)});}
+function geserHalaman(arah){let n=daftarTampil().length;if(!n)return;
+ hal=Math.min(n-1,Math.max(0,hal-arah));tampil()}
+let sentuhX=null;
+document.getElementById('kotakDaftar').addEventListener('touchstart',function(e){sentuhX=e.touches[0].clientX});
+document.getElementById('kotakDaftar').addEventListener('touchend',function(e){
+ if(!modeBuku||sentuhX===null)return;
+ let beda=e.changedTouches[0].clientX-sentuhX;
+ if(Math.abs(beda)>60)geserHalaman(beda>0?1:-1);sentuhX=null;});
+function kartu(d,buku){let i=data.indexOf(d);
+ let warn=!d.selesai&&d.deadline==hariIni?' ⚠️ HARI INI!':(!d.selesai&&d.deadline<hariIni?' ❌ UDAH LEWAT!':'');
+ let h='<div class="note '+(d.penting?'penting':'')+' '+(buku?'bukuNote':'')+' '+(d.lipat&&!buku?'terlipat':'')+'">';
+ h+='<div class="kepala" onclick="lipat('+i+')"><div>';
+ h+='<div class="tanggal">'+(d.pin?'⭐ ':'')+'📅 '+d.tanggal+' • '+d.jenis+(d.penting?' • 🔥 PENTING':'')+'</div>';
+ h+='<b class="'+(d.selesai?'selesai':'')+'">'+d.judul+'</b></div><div class="panah">⌄</div></div>';
+ h+='<div class="isiNote"><div>Dikumpulin: '+(d.deadline||'-')+warn+'</div>';
+ h+='<p class="'+(d.selesai?'selesai':'')+'">'+d.isi+'</p>';
+ if(d.foto)h+='<img class="foto" src="'+d.foto+'" style="filter:'+(d.filter||'none')+'" onclick="lihatBesar(this)">';
+ h+='<label><input type="checkbox" style="width:auto" '+(d.selesai?'checked':'')+' onchange="cek('+i+')"> Sudah selesai</label><br>';
+ h+='<button class="kecil biru" onclick="pinNote('+i+')">⭐ Sematkan</button> ';
+ h+='<button class="kecil hijau" onclick="edit('+i+')">✏️ Edit</button> ';
+ h+='<button class="kecil merah" onclick="hapus('+i+')">🗑️ Hapus</button>';
+ h+='</div></div>';
+ return h;}
+function tampil(){
+ let selesai=data.filter(function(d){return d.selesai}).length;
+ document.getElementById('ringkas').innerText=data.length+' lembar • ✅'+selesai;
+ let list=daftarTampil();
+ if(modeBuku){hal=Math.min(hal,Math.max(0,list.length-1));
+  document.getElementById('halaman').innerText=list.length?'📖 Halaman '+(hal+1)+' dari '+list.length+' — geser kanan kiri':'';
+  document.getElementById('daftar').innerHTML=list.length?kartu(list[hal],true):'Belum ada lembaran';
+ }else{document.getElementById('halaman').innerText='';
+  document.getElementById('daftar').innerHTML=list.length?list.map(function(d){return kartu(d,false)}).join(''):'Belum ada lembaran, bikin di menu Tulis ya';}
+ try{localStorage.setItem('catatanAmir',JSON.stringify(data))}
+ catch(e){alert('Penyimpanan penuh, hapus catatan foto yang lama dulu')}}
+function simpan(){let judul=document.getElementById('judul').value;
+ if(!judul){alert('Judulnya isi dulu');return}
+ let baru={tanggal:document.getElementById('tanggal').value,deadline:document.getElementById('deadline').value,
+ jenis:document.getElementById('jenis').value,penting:document.getElementById('penting').value,
+ judul:judul,isi:document.getElementById('isi').value,foto:fotoSekarang,filter:filterSekarang,selesai:false,pin:0,lipat:false};
+ if(editKe>=0){baru.selesai=data[editKe].selesai;baru.lipat=data[editKe].lipat;
+  if(!baru.foto){baru.foto=data[editKe].foto;baru.filter=data[editKe].filter}
+  data[editKe]=baru;editKe=-1}else data.unshift(baru);
+ document.getElementById('judul').value='';document.getElementById('isi').value='';
+ hapusFotoPilihan();tampil();alert('Kesimpen! Liat di menu Lembaran 📚');pindah('lembaran');}
+function edit(i){let d=data[i];editKe=i;
+ document.getElementById('tanggal').value=d.tanggal;document.getElementById('deadline').value=d.deadline||hariIni;
+ document.getElementById('jenis').value=d.jenis;document.getElementById('penting').value=d.penting||'';
+ document.getElementById('judul').value=d.judul;document.getElementById('isi').value=d.isi;
+ if(d.foto){fotoSekarang=d.foto;filterSekarang=d.filter||'none';
+  let p=document.getElementById('pratinjau');p.src=d.foto;p.style.display='block';p.style.filter=filterSekarang;
+  document.getElementById('filterBox').style.display='block';
+  document.getElementById('btnHapusFoto').style.display='block'}
+ pindah('tulis');alert('Ubah di sini, terus pencet SIMPAN')}
+function pinNote(i){data[i].pin=data[i].pin?0:1;tampil()}
+function hapus(i){if(confirm('Hapus lembaran ini?')){data.splice(i,1);tampil()}}
+function cek(i){data[i].selesai=!data[i].selesai;tampil()}
+function hapusSelesai(){if(confirm('Hapus semua yang sudah selesai?')){data=data.filter(function(d){return !d.selesai});hal=0;tampil()}}
+tampil();
+</script>
+</body>
+</html>
