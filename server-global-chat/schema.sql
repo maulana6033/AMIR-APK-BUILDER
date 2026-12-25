@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS messages (
   reply_to TEXT,
   edited_at INTEGER,
   deleted_at INTEGER,
+  allow_in_all INTEGER NOT NULL DEFAULT 1 CHECK(allow_in_all IN (0,1)),
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_messages_room_time ON messages(room, created_at DESC);
